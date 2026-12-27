@@ -83,20 +83,73 @@ function isPdfPage(value: unknown): value is {
   );
 }
 
+const pageTextSchema = z.object({ items: z.array(z.unknown()) });
+const coordinate = z.number().finite();
+const textRunSchema = z.object({
+  str: z.string().min(1),
+  dir: z.string().optional().catch(undefined),
+  width: coordinate.positive().optional().catch(undefined),
+  transform: z.tuple([coordinate, coordinate, coordinate, coordinate, coordinate, coordinate])
+    .optional().catch(undefined),
+});
+type TextRun = z.infer<typeof textRunSchema>;
+
+function horizontalRun(run: TextRun) {
+  if (run.dir !== 'ltr' || !run.width || !run.transform) return null;
+  const [scale, b, c, height, x, y] = run.transform;
+  if (b !== 0 || c !== 0 || scale <= 0 || height <= 0) return null;
+  return { x, y, scale, height, end: x + run.width, text: run.str };
+}
+
+type HorizontalRun = NonNullable<ReturnType<typeof horizontalRun>>;
+
+function continuesWord(a: HorizontalRun, b: HorizontalRun, margin: number, lastWord: string) {
+  if (a.y !== b.y) {
+    // Keep an explicit hyphen at a wrap. Require the next baseline to start
+    // at the same margin, within a single line of text in the same scale.
+    const lineStep = (a.y - b.y) / a.height;
+    return /[\p{L}\p{N}]-$/u.test(lastWord) && /^[\p{L}\p{N}]/u.test(b.text)
+      && b.x === margin && b.height === a.height && b.scale === a.scale
+      && lineStep >= 0.8 && lineStep <= 1.8;
+  }
+  if (b.x <= a.x) return false;
+  // PDF.js can split a word at a kerning adjustment. Allow a small overlap
+  // or rounding gap, in units of the smaller horizontal font scale.
+  const gap = (b.x - a.end) / Math.min(a.scale, b.scale);
+  return gap >= -0.15 && gap <= 0.05;
+}
+
 function parsePageText(value: unknown): string {
-  if (!value || typeof value !== 'object' || !('items' in value) || !Array.isArray(value.items)) {
+  const page = pageTextSchema.safeParse(value);
+  if (!page.success) {
     throw new Error('El extractor devolvio una pagina invalida');
   }
 
-  return value.items
-    .map((item) => {
-      if (item && typeof item === 'object' && 'str' in item && typeof item.str === 'string') {
-        return item.str;
-      }
-      return '';
-    })
-    .join(' ')
-    .trim();
+  const parts: string[] = [];
+  let previous: HorizontalRun | null = null;
+  let margin = 0;
+  for (const item of page.data.items) {
+    const parsed = textRunSchema.safeParse(item);
+    if (!parsed.success) {
+      previous = null;
+      continue;
+    }
+
+    const run = horizontalRun(parsed.data);
+    const text = parsed.data.str;
+    const last = parts.at(-1) ?? '';
+    if (previous && run && continuesWord(previous, run, margin, last)) {
+      // The hyphen itself can be a separate run. Keep the reconstructed end
+      // of the word available when deciding how to join the following line.
+      parts[parts.length - 1] = last + text;
+    } else {
+      if (last && !/\s$/.test(last) && !/^\s/.test(text)) parts.push(' ');
+      parts.push(text);
+    }
+    if (run && run.y !== previous?.y) margin = run.x;
+    previous = run;
+  }
+  return parts.join('').trim();
 }
 
 async function loadPdfParse() {
@@ -277,6 +330,7 @@ export async function ingestDocument(documentId: string): Promise<IngestResult> 
 }
 
 export const __ingestTestUtils = {
+  loadPdfParse,
   serializeEmbedding,
   errorMessage,
   parsePageText,
