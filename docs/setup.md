@@ -17,6 +17,9 @@ On macOS or Linux, use `cp .env.example .env.local`. Copy the local API URL, ano
 
 ## Full setup
 
+Before rollout, [verify the database and ingestion worker](deployment.md).
+The local database checks run without model credentials.
+
 ### Environment mapping
 
 The minimum app needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `OPENAI_API_KEY`, `NEXT_PUBLIC_APP_URL`, and `CRON_SECRET`. `.env.example` documents optional Google chat, Cohere/LLM reranking, hybrid retrieval, admin, E2E, and MCP settings. OpenAI remains required for embeddings when Google supplies chat generation.

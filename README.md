@@ -162,6 +162,10 @@ Read [`SECURITY.md`](SECURITY.md) before deploying or reporting a vulnerability.
 
 ## Verification
 
+[Check deployment assumptions](docs/deployment.md) before accepting uploads.
+The guide covers account isolation, worker scheduling, upload limits and
+how to diagnose a growing queue.
+
 ```bash
 npm run lint
 npm run typecheck
