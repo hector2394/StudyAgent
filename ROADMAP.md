@@ -20,8 +20,8 @@ issues are the source of truth for scoped work.
   fixture.
 - **Planned — Public evaluation baseline:** publish a redistributable corpus and
   repeatable vector baseline ([#5](https://github.com/hectorjimenezpalomo/StudyAgent/issues/5)).
-- **Planned — Demo media:** capture real, sanitized screenshots and a short
-  walkthrough from the documented script ([#7](https://github.com/hectorjimenezpalomo/StudyAgent/issues/7)).
+- **Implemented — Demo media.** [Watch a local session](docs/demo.md) or
+  refresh the screenshots ([#7](https://github.com/hector2394/StudyAgent/issues/7)).
 - **Planned — Accessibility review:** audit the critical product flows and fix
   verified barriers ([#6](https://github.com/hectorjimenezpalomo/StudyAgent/issues/6)).
 

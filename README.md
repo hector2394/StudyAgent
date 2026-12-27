@@ -16,6 +16,10 @@ as measurable experiments instead of being enabled because they sound useful.
 
 ## Why StudyAgent?
 
+[Watch the local walkthrough](docs/media/aurora.mp4?raw=true) (1:49, English
+captions) or [follow the screenshots](docs/demo.md). The demo uses one
+fictional handout and local models.
+
 - **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
   bucket; documents, chunks, conversations, and feedback are protected by RLS.
 - **Inspectable sources.** Tools return document, page, and chunk metadata.
@@ -107,6 +111,13 @@ production notes, tests, MCP, and evals.
 
 ## Example workflow
 
+[![StudyAgent answers a question about review intervals in Spanish and links to page 1 of studyagent-demo.pdf](docs/media/answer.png)](docs/demo.md)
+
+In the [recorded run](docs/demo.md), no vector result cleared the cutoff.
+Lexical search found the page that gives the three review intervals.
+The [source text](tests/fixtures/studyagent-demo-source.txt) lets you check
+the answer without running the app.
+
 1. Create a local account and upload a text-based PDF.
 2. Invoke the worker and wait for the document to become `ready`.
 3. Ask a factual question and inspect `search_documents` sources.
@@ -180,8 +191,8 @@ a populated private dataset and GitHub secrets.
 - Citations do not yet open an embedded PDF at the cited page.
 - Full-document summaries are not hierarchical and may not suit very large
   PDFs.
-- No public deployment, demo media, evaluation corpus, or measured baseline is
-  claimed.
+- There is no official hosted demo. The public benchmark covers retrieval
+  on pre-segmented paragraphs and skips PDF parsing and generation.
 - The MCP server is local, single-user, and trusted-client only.
 
 ## Contributing
