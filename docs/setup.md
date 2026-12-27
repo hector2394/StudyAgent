@@ -48,7 +48,18 @@ npm run test
 npm run build
 ```
 
-E2E additionally requires running Supabase, valid OpenAI credentials, an existing `E2E_USER_EMAIL`/`E2E_USER_PASSWORD`, the application, and `CRON_SECRET`. Run `npm run test:e2e`; the test uploads its fixture, invokes ingestion, polls readiness, verifies persisted chat, and removes the document.
+Install Chromium with `npx playwright install chromium` before the first run.
+Run `npm run test:e2e` with local Supabase and a dedicated test account.
+Set `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` in the test process. The full
+upload and chat flow also needs `CRON_SECRET` and OpenAI access.
+
+To check private PDF links without a model call, provide
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from the same
+local instance in the test process. Run `npm run test:e2e -- citations.spec.ts`.
+The test uploads a two-page PDF, saves a fixture search result, activates the
+page link with Enter and checks the response against the uploaded bytes.
+It cleans up its conversation and document. Check the Playwright summary
+for skips if any required settings are missing.
 
 ### MCP
 

@@ -9,7 +9,7 @@ Use a dedicated demo account and the committed original fixture, generated with 
 - **0:00–0:15 — Login:** sign in and note that each user's document access is isolated with Supabase RLS.
 - **0:15–0:35 — Upload:** upload the StudyAgent demo PDF and show its status become ready after ingestion.
 - **0:35–1:05 — Ask:** ask a factual question whose answer is explicitly present in the fixture.
-- **1:05–1:20 — Cite:** open the citation's document entry. Explain that page-level PDF links are planned, not implemented.
+- **1:05–1:20 — Cite.** Open a numbered source in a new tab. Compare the answer with the cited page in the private PDF, then return to the chat.
 - **1:20–1:40 — Study tool:** request a quiz or flashcards grounded in the same document.
 - **1:40–1:50 — Persistence:** reload or reopen the conversation and show that messages persist.
 - **1:50–2:00 — Evals:** show the harness commands and state clearly that the public dataset is empty and no public baseline is claimed.

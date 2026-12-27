@@ -27,7 +27,7 @@ issues are the source of truth for scoped work.
 
 ## Next
 
-- **Planned — Page-aware citations:** securely open a private PDF at the cited
+- **Implemented — Page-aware citations.** Owners can open a PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
 - **Planned — Adversarial evaluation:** measure prompt-injection attack success
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
