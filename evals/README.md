@@ -1,6 +1,9 @@
 # evals/
 
-Harness de evaluación offline del pipeline RAG.
+Para comprobar la recuperación sin credenciales, ejecuta desde la raíz
+`npm run test -- evals/__tests__/public.test.ts` tras instalar las dependencias.
+El [experimento público](public/README.md) incluye los rankings de HotpotQA
+y los pasos para reconstruirlos. Las instrucciones siguientes usan datos privados.
 
 Sin evals, iterar sobre un sistema RAG es a ciegas: cualquier cambio (modelo,
 chunk size, threshold, hybrid search, reranking) puede mejorar unos casos y
@@ -165,9 +168,8 @@ que preguntas reales); fíjate sobre todo en los **deltas** entre configuracione
 
 ## Trabajo pendiente sobre este harness
 
-- Añadir un corpus público reproducible y publicar un baseline antes de afirmar
-  que hybrid search o reranking mejoran la calidad. No se versionan IDs
-  ficticios porque pertenecen a una instancia concreta de Supabase.
+- Validar los resultados del experimento público con preguntas en español
+  y PDFs representativos antes de cambiar la configuración predeterminada.
 - Subset rápido (≤5 casos) para iteración interactiva.
 - Workflow semanal en GitHub Actions (Fase D1) que corre el eval y comenta en
   una issue fija con el resumen.

@@ -12,7 +12,7 @@ Use a dedicated demo account and the committed original fixture, generated with 
 - **1:05–1:20 — Cite:** open the citation's document entry. Explain that page-level PDF links are planned, not implemented.
 - **1:20–1:40 — Study tool:** request a quiz or flashcards grounded in the same document.
 - **1:40–1:50 — Persistence:** reload or reopen the conversation and show that messages persist.
-- **1:50–2:00 — Evals:** show the harness commands and state clearly that the public dataset is empty and no public baseline is claimed.
+- **1:50–2:00 — Evals.** Open [the public experiment](../evals/public/README.md) and show how the first hit can hide a missing second source. The experiment uses HotpotQA, separate from the demo PDF.
 
 CTA: “Try it, tell me what breaks, and open an issue if you find something useful to improve.”
 

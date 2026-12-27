@@ -1,5 +1,10 @@
 # evals-py — harness de evals RAG en Python (+ Ragas)
 
+Para reproducir el [experimento público de recuperación](../evals/public/README.md)
+sin credenciales, ejecuta `uv run --frozen python -m evals_py.public.report`
+desde este directorio. El evaluador privado que se describe a continuación
+requiere una instancia de Supabase y acceso a los proveedores configurados.
+
 Harness paralelo al de TypeScript (`../evals/`) que corre el **mismo pipeline**
 (mismos RPC de Supabase, mismo dataset, mismo formato de salida) y añade métricas
 **Ragas**. Es el componente Python del proyecto y la base del agente LangGraph del

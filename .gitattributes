@@ -1,1 +1,2 @@
 *.pdf binary
+evals/public/rankings.jsonl text eol=lf

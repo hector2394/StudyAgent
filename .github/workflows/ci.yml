@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
 
   python-evals:
-    # Python harness parity tests do not require network access or secrets.
+    # Scoring runs offline. The SQL smoke test pulls a pinned pgvector image.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,4 +37,7 @@ jobs:
         run: uv sync --frozen
       - name: Run pytest
         working-directory: evals-py
-        run: uv run pytest
+        run: uv run --frozen pytest
+      - name: Check retrieval migrations and document scope in pgvector
+        working-directory: evals-py
+        run: uv run --frozen python -m evals_py.public.smoke

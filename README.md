@@ -1,18 +1,20 @@
 # StudyAgent
 
-[![CI](https://github.com/hectorjimenezpalomo/StudyAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/hectorjimenezpalomo/StudyAgent/actions/workflows/ci.yml)
+[![CI](https://github.com/hector2394/StudyAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/hector2394/StudyAgent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/hectorjimenezpalomo/StudyAgent)](https://github.com/hectorjimenezpalomo/StudyAgent/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/hector2394/StudyAgent)](https://github.com/hector2394/StudyAgent/releases/latest)
 
-**An open-source, evaluation-first RAG study assistant for private documents.**
+StudyAgent is a self-hosted study assistant for private PDFs. Upload course
+notes, ask questions with sources and turn the same material into quizzes
+and flashcards. A Postgres queue handles ingestion. Row-level security
+isolates each user's documents, chunks and conversations.
 
-StudyAgent turns private PDFs into a grounded study workspace: ask factual
-questions with source metadata, generate quizzes and flashcards, summarize
-material, and return to persistent conversations. Retrieval changes are exposed
-as measurable experiments instead of being enabled because they sound useful.
-
-> StudyAgent is self-hosted software. There is no official public deployment or
-> demo URL yet.
+**How often does search find enough evidence?** On [256 public HotpotQA
+questions](evals/public/README.md), a local reranker put at least one
+supporting paragraph in the top five for **254** questions. It found
+**both** for **160**. The same candidates in vector order covered both
+for **121**. [Replay the scores](#rag-evaluation) without an API key or
+inspect a [case where reranking lost a source](evals/public/rankings.jsonl#L54).
 
 ## Why StudyAgent?
 
@@ -21,9 +23,8 @@ as measurable experiments instead of being enabled because they sound useful.
 - **Inspectable sources.** Tools return document, page, and chunk metadata.
   Current links open the document row; a page-aware PDF viewer is planned in
   [issue #1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1).
-- **Measurable retrieval.** Vector search is the default. Hybrid BM25 + RRF and
-  LLM/Cohere reranking are experimental flags that can be compared with the
-  evaluation harness.
+- **Measurable retrieval.** Vector search is the default. Compare it with
+  PostgreSQL full-text search fused with vector ranks, or try a reranker.
 - **Reproducible evaluation code.** TypeScript and Python/Ragas harnesses share
   a dataset contract and report retrieval, generation, and latency metrics.
 - **Reusable tools.** The same five Zod-validated study tools power the web
@@ -38,11 +39,11 @@ as measurable experiments instead of being enabled because they sound useful.
 | Email/password authentication | Implemented | Supabase Auth and SSR cookies |
 | Private PDF upload and durable ingestion | Implemented | Storage, Postgres queue, retries, cron worker |
 | Vector retrieval with citations | Implemented | pgvector/HNSW, document/page/chunk metadata |
-| Hybrid retrieval | Experimental | BM25 + vector candidates fused with RRF |
+| Hybrid retrieval | Experimental | PostgreSQL full-text and vector ranks fused with RRF |
 | Optional reranking | Experimental | LLM listwise or Cohere multilingual rerank |
 | Quiz, flashcards, summary, explanation | Implemented | Structured tools with Zod schemas |
 | Persistent conversations and feedback | Implemented | User-scoped through RLS |
-| TypeScript and Python/Ragas eval harnesses | Implemented | Public reproducible corpus still planned |
+| TypeScript and Python/Ragas eval harnesses | Implemented | [Public retrieval benchmark](evals/public/README.md) and private end-to-end evaluation |
 | Local MCP server | Implemented | Single-user stdio; never expose to a network |
 | OpenAI or Gemini chat generation | Experimental | OpenAI embeddings remain required |
 
@@ -112,13 +113,37 @@ production notes, tests, MCP, and evals.
 3. Ask a factual question and inspect `search_documents` sources.
 4. Request a quiz or flashcards about the same material.
 5. Reload the conversation to verify persistence.
-6. Compare retrieval configurations only after building a representative eval
-   dataset.
+6. Use the public benchmark to check the scoring code. Label representative
+   questions from your own PDFs before changing retrieval defaults.
 
-The repository includes an original, fictional PDF and a timed script in
-[`docs/demo.md`](docs/demo.md). It does not include fabricated screenshots.
+Try the [sample PDF and walkthrough](docs/demo.md).
 
 ## RAG evaluation
+
+### Public retrieval benchmark
+
+From a clean checkout, run `npm ci` and replay the
+[saved rankings](evals/public/rankings.jsonl) with the TypeScript harness.
+
+```bash
+npm run test -- evals/__tests__/public.test.ts
+```
+
+In the [local experiment](evals/public/README.md), removing the similarity
+cutoff raised two-source coverage at five from 62 to 121 questions out of
+256. Reranking the unfiltered top 24 gained 46 questions and lost seven,
+a net change of **+15.2 percentage points** (paired 95% bootstrap interval
+**+10.2 to +20.7**). Hybrid search covered both sources for 116 questions.
+
+These are English paragraph retrieval results with local models and the
+project's SQL. They do not measure answer accuracy or the app's OpenAI
+embeddings. [Rebuild the corpus and compare every rank](evals/public/README.md#rebuild-the-rankings)
+with Python, Docker and CPU inference.
+
+### Private documents
+
+Populate `evals/dataset.jsonl` with questions, answers and IDs from your
+own Supabase instance. Keep the data and reports private.
 
 The TypeScript harness in [`evals/`](evals/README.md) measures recall@k, MRR,
 hit rate, LLM-judged faithfulness/relevancy, and latency. The Python harness in
@@ -133,11 +158,6 @@ cd evals-py
 uv sync --frozen
 uv run python -m evals_py.runner
 ```
-
-The committed `evals/dataset.jsonl` is intentionally empty: document and chunk
-IDs belong to a specific private Supabase instance. StudyAgent does **not**
-publish a quality baseline until a redistributable corpus exists. Track that
-work in [issue #5](https://github.com/hectorjimenezpalomo/StudyAgent/issues/5).
 
 ## MCP integration
 
@@ -180,8 +200,8 @@ a populated private dataset and GitHub secrets.
 - Citations do not yet open an embedded PDF at the cited page.
 - Full-document summaries are not hierarchical and may not suit very large
   PDFs.
-- No public deployment, demo media, evaluation corpus, or measured baseline is
-  claimed.
+- There is no official hosted demo. The public benchmark covers retrieval
+  on pre-segmented paragraphs and skips PDF parsing and generation.
 - The MCP server is local, single-user, and trusted-client only.
 
 ## Contributing
@@ -192,9 +212,8 @@ in [`AGENTS.md`](AGENTS.md), and choose work from the
 
 ## Roadmap
 
-The roadmap distinguishes shipped behavior from experimental and planned work.
-Current priorities are reproducible setup, a public eval corpus, page-aware
-citations, adversarial evaluation, observability, and accessibility.
+See the [roadmap](ROADMAP.md) for what ships by default, which experiments
+require configuration, and what remains open.
 
 ## License
 

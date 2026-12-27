@@ -1,0 +1,90 @@
+{
+  "rankings_sha256": "2e09cb8d628bb901c9ee7c665113721b2baac56ec3e320fade4deee37e804ce6",
+  "questions": 256,
+  "paragraphs": 2544,
+  "empty_vector": 36,
+  "both_in_pool": 197,
+  "scores": {
+    "vector": {
+      "hits_at_5": 205,
+      "both_at_5": 62,
+      "recall_at_5": 0.521484375,
+      "mrr_at_8": 0.7335286458333333
+    },
+    "unfiltered": {
+      "hits_at_5": 244,
+      "both_at_5": 121,
+      "recall_at_5": 0.712890625,
+      "mrr_at_8": 0.8457124255952381
+    },
+    "hybrid": {
+      "hits_at_5": 244,
+      "both_at_5": 116,
+      "recall_at_5": 0.703125,
+      "mrr_at_8": 0.8307384672619048
+    },
+    "reranked": {
+      "hits_at_5": 254,
+      "both_at_5": 160,
+      "recall_at_5": 0.80859375,
+      "mrr_at_8": 0.93779296875
+    }
+  },
+  "both_at_5_intervals": {
+    "vector": {
+      "low": 0.19140625,
+      "high": 0.29296875
+    },
+    "unfiltered": {
+      "low": 0.41015625,
+      "high": 0.53125
+    },
+    "hybrid": {
+      "low": 0.39453125,
+      "high": 0.51171875
+    },
+    "reranked": {
+      "low": 0.56640625,
+      "high": 0.68359375
+    }
+  },
+  "by_kind": {
+    "bridge": {
+      "n": 199,
+      "vector": 39,
+      "unfiltered": 76,
+      "hybrid": 77,
+      "reranked": 109
+    },
+    "comparison": {
+      "n": 57,
+      "vector": 23,
+      "unfiltered": 45,
+      "hybrid": 39,
+      "reranked": 51
+    }
+  },
+  "paired": {
+    "remove_cutoff": {
+      "gains": 59,
+      "losses": 0,
+      "delta": 0.23046875,
+      "low": 0.1796875,
+      "high": 0.28515625
+    },
+    "add_keywords": {
+      "gains": 1,
+      "losses": 6,
+      "delta": -0.01953125,
+      "low": -0.0390625,
+      "high": 0.0
+    },
+    "rerank_pool": {
+      "gains": 46,
+      "losses": 7,
+      "delta": 0.15234375,
+      "low": 0.1015625,
+      "high": 0.20703125
+    }
+  }
+}

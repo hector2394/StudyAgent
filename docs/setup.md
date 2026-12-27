@@ -56,13 +56,19 @@ Set `MCP_USER_ID` to the UUID of the local user whose ready documents may be exp
 
 ### Evaluations
 
-The TypeScript harness uses the private Supabase corpus referenced by `evals/dataset.jsonl`:
+For a public retrieval check, run `npm run test -- evals/__tests__/public.test.ts`
+after `npm ci`. The [benchmark guide](../evals/public/README.md) also explains
+how to reproduce the rankings in a disposable database without provider keys.
+
+For private evaluation, populate `evals/dataset.jsonl` with IDs and labels from
+your own Supabase instance before running the TypeScript harness.
 
 ```bash
 npm run eval
 ```
 
-Do not report results while the committed dataset is empty. Result files can contain questions, answers, and retrieved private text; keep them out of version control.
+Keep local labels and results private. Reports can include questions, answers
+and text from uploaded documents.
 
 For the Python/Ragas harness, install Python and `uv`:
 
