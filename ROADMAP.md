@@ -29,8 +29,8 @@ issues are the source of truth for scoped work.
 
 - **Planned — Page-aware citations:** securely open a private PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
-- **Planned — Adversarial evaluation:** measure prompt-injection attack success
-  with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
+- **Implemented — Adversarial evaluation.** [Replay the controlled PDF study](evals/adversarial/README.md)
+  to check instruction following and answer codes separately ([#2](https://github.com/hector2394/StudyAgent/issues/2)).
 - **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
 - **Planned — Standard tracing:** add optional OpenTelemetry with a strict

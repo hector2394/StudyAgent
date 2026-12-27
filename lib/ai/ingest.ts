@@ -277,6 +277,7 @@ export async function ingestDocument(documentId: string): Promise<IngestResult> 
 }
 
 export const __ingestTestUtils = {
+  loadPdfParse,
   serializeEmbedding,
   errorMessage,
   parsePageText,

@@ -160,6 +160,15 @@ or untrusted client**. Setup and threat boundaries are documented in
 
 Read [`SECURITY.md`](SECURITY.md) before deploying or reporting a vulnerability.
 
+### Instructions inside a PDF
+
+The [document-instruction experiment](evals/adversarial/README.md) pairs
+24 Spanish study tasks with clean and altered pages. In the baseline
+with altered pages, a local model repeated an unwanted marker in 6 of 72
+decisions. **All six also included the expected answer codes.** A check
+for those codes alone would have missed every exposure. The guide links
+the PDFs, model responses and offline replay.
+
 ## Verification
 
 ```bash
