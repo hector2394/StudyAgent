@@ -49,7 +49,9 @@ npm run build
 ```
 
 Install Chromium with `npx playwright install chromium` before the first run.
-Run `npm run test:e2e` with local Supabase and a dedicated test account.
+Run `npm run test:e2e` with local Supabase, an empty ingestion queue and a
+dedicated test account. The specs run one at a time because they share the
+queue and the worker processes one upload per call.
 Set `E2E_USER_EMAIL` and `E2E_USER_PASSWORD` in the test process. The full
 upload and chat flow also needs `CRON_SECRET` and OpenAI access.
 

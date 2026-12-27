@@ -313,13 +313,22 @@ export async function POST(req: Request) {
     tools,
     maxSteps: AI_CONFIG.agent.maxSteps,
     maxTokens: AI_CONFIG.agent.maxTokensPerResponse,
-    onFinish: async ({ text, toolCalls, toolResults, usage }) => {
+    onFinish: async ({ text, steps, usage }) => {
+      // The final step often contains only prose. Search results belong to earlier steps.
+      const toolResults = steps.flatMap(step => step.toolResults);
       await persistChatMessage(supabase, {
         conversationId,
         role: 'assistant',
         text,
-        toolCalls,
-        toolResults,
+        toolCalls: steps.flatMap(step => step.toolCalls),
+        toolResults: toolResults.map(({ toolCallId, toolName, result }) => ({
+          toolCallId,
+          toolName,
+          // Keep the citation metadata without copying retrieved passages into history.
+          result: toolName === 'search_documents'
+            ? { sources: result.sources, ...('message' in result && { message: result.message }) }
+            : result,
+        })),
       });
       await touchConversation(supabase, conversationId);
       const toolSummary = summarizeToolResults(toolResults);
