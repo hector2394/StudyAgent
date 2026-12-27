@@ -18,6 +18,10 @@ inspect a [case where reranking lost a source](evals/public/rankings.jsonl#L54).
 
 ## Why StudyAgent?
 
+[Watch the local walkthrough](docs/media/aurora.mp4?raw=true) (1:49, English
+captions) or [follow the screenshots](docs/demo.md). The demo uses one
+fictional handout and local models.
+
 - **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
   bucket; documents, chunks, conversations, and feedback are protected by RLS.
 - **Inspectable sources.** Numbered sources in live and saved chats open
@@ -125,6 +129,13 @@ To test a production build without a provider key, run the
 Chromium, disposable Supabase and scripted model replies.
 
 ## Example workflow
+
+[![StudyAgent answers a question about review intervals in Spanish and links to page 1 of studyagent-demo.pdf](docs/media/answer.png)](docs/demo.md)
+
+In the [recorded run](docs/demo.md), no vector result cleared the cutoff.
+Lexical search found the page that gives the three review intervals.
+The [source text](tests/fixtures/studyagent-demo-source.txt) lets you check
+the answer without running the app.
 
 1. Create a local account and upload a text-based PDF.
 2. Invoke the worker and wait for the document to become `ready`.
