@@ -55,7 +55,8 @@ function MessageBubble({
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div className="max-w-[78%]">
         {content ? (
-          <div
+          <article
+            aria-label={isUser ? 'Tu mensaje' : 'Respuesta de StudyAgent'}
             className={[
               'whitespace-pre-wrap rounded-lg px-4 py-3 text-sm leading-6',
               isUser
@@ -64,7 +65,7 @@ function MessageBubble({
             ].join(' ')}
           >
             {content}
-          </div>
+          </article>
         ) : null}
 
         {!isUser && toolInvocations.length > 0 ? (

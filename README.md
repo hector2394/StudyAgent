@@ -18,9 +18,10 @@ as measurable experiments instead of being enabled because they sound useful.
 
 - **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
   bucket; documents, chunks, conversations, and feedback are protected by RLS.
-- **Inspectable sources.** Open a retrieved page in the browser's PDF viewer
-  from a live or saved chat. The app checks ownership on each request. When
-  page metadata is missing, the link opens the document row.
+- **Inspectable sources.** Numbered sources in live and saved chats open
+  the private PDF through the owner's session. Sources without a page link
+  to the document row. The original viewer requirements are in
+  [issue #1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1).
 - **Measurable retrieval.** Vector search is the default. Hybrid BM25 + RRF and
   LLM/Cohere reranking are experimental flags that can be compared with the
   evaluation harness.
@@ -180,9 +181,11 @@ npm run test
 npm run build
 ```
 
-`npm run test:e2e` requires a configured local Supabase stack, OpenAI access, a
-test user, and `CRON_SECRET`. The manual RAG eval workflow additionally requires
-a populated private dataset and GitHub secrets.
+Run `npm run test:e2e -- citations.spec.ts` with local Supabase and a test
+account to check private PDF links without a model call. The full
+`npm run test:e2e` flow also needs OpenAI access and `CRON_SECRET`.
+See [setup](docs/setup.md) for the account and browser prerequisites.
+The manual RAG eval workflow requires a private dataset and GitHub secrets.
 
 ## Known limitations
 
