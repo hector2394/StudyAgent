@@ -18,9 +18,9 @@ as measurable experiments instead of being enabled because they sound useful.
 
 - **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
   bucket; documents, chunks, conversations, and feedback are protected by RLS.
-- **Inspectable sources.** Tools return document, page, and chunk metadata.
-  Current links open the document row; a page-aware PDF viewer is planned in
-  [issue #1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1).
+- **Inspectable sources.** Open a retrieved page in the browser's PDF viewer
+  from a live or saved chat. The app checks ownership on each request. When
+  page metadata is missing, the link opens the document row.
 - **Measurable retrieval.** Vector search is the default. Hybrid BM25 + RRF and
   LLM/Cohere reranking are experimental flags that can be compared with the
   evaluation harness.
@@ -188,7 +188,8 @@ a populated private dataset and GitHub secrets.
 
 - The current application UI is Spanish-only.
 - Scanned PDFs are not OCR'd.
-- Citations do not yet open an embedded PDF at the cited page.
+- Page links rely on the browser's PDF viewer. Viewers that ignore
+  `#page=N` may open the first page. The link still shows the page number.
 - Full-document summaries are not hierarchical and may not suit very large
   PDFs.
 - No public deployment, demo media, evaluation corpus, or measured baseline is
@@ -203,9 +204,8 @@ in [`AGENTS.md`](AGENTS.md), and choose work from the
 
 ## Roadmap
 
-The roadmap distinguishes shipped behavior from experimental and planned work.
-Current priorities are reproducible setup, a public eval corpus, page-aware
-citations, adversarial evaluation, observability, and accessibility.
+See the [roadmap](ROADMAP.md) for what ships by default, which experiments
+require configuration, and what remains open.
 
 ## License
 

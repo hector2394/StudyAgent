@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { z } from 'zod';
 import type { Flashcard, QuizQuestion } from '@/types';
 
 interface Props {
@@ -10,12 +10,14 @@ interface Props {
   state: 'partial-call' | 'call' | 'result';
 }
 
-type SourceCitation = {
-  chunk_id?: string;
-  document_id: string;
-  document_title: string;
-  page_number: number | null;
-};
+const sourceSchema = z.object({
+  chunk_id: z.string().optional(),
+  document_id: z.string().uuid(),
+  document_title: z.string().min(1),
+  page_number: z.number().int().safe().positive().nullable().catch(null),
+});
+
+type SourceCitation = z.infer<typeof sourceSchema>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -49,24 +51,16 @@ function isFlashcardsResult(value: unknown): value is { cards: Flashcard[]; mess
   );
 }
 
-function isSourceCitation(value: unknown): value is SourceCitation {
-  return (
-    isRecord(value) &&
-    typeof value.document_id === 'string' &&
-    typeof value.document_title === 'string' &&
-    (typeof value.page_number === 'number' || value.page_number === null) &&
-    (typeof value.chunk_id === 'string' || value.chunk_id === undefined)
-  );
-}
-
 function getSources(value: unknown): SourceCitation[] {
   if (!isRecord(value) || !Array.isArray(value.sources)) {
     return [];
   }
 
   const unique = new Map<string, SourceCitation>();
-  for (const source of value.sources) {
-    if (!isSourceCitation(source)) continue;
+  for (const entry of value.sources) {
+    const parsed = sourceSchema.safeParse(entry);
+    if (!parsed.success) continue;
+    const source = parsed.data;
     const key = `${source.document_id}:${source.page_number ?? 'document'}`;
     unique.set(key, source);
   }
@@ -171,13 +165,22 @@ function Sources({ sources }: { sources: SourceCitation[] }) {
       <ul className="mt-2 flex flex-wrap gap-2">
         {sources.map((source) => (
           <li key={`${source.document_id}-${source.page_number ?? 'document'}`}>
-            <Link
-              href={`/documents#document-${source.document_id}`}
-              className="rounded-full border border-cyan-200 bg-cyan-50 px-2 py-1 text-xs font-medium text-cyan-900 transition hover:bg-cyan-100"
+            <a
+              href={source.page_number
+                ? `/api/documents/${source.document_id}#page=${source.page_number}`
+                : `/documents#document-${source.document_id}`}
+              target={source.page_number ? '_blank' : undefined}
+              rel={source.page_number ? 'noopener noreferrer' : undefined}
+              className="inline-block rounded-full border border-cyan-200 bg-cyan-50 px-2 py-1 text-xs font-medium text-cyan-900 transition hover:bg-cyan-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700"
             >
               {source.document_title}
-              {source.page_number ? ` · p. ${source.page_number}` : ''}
-            </Link>
+              {source.page_number ? (
+                <>
+                  {` · página ${source.page_number}`}
+                  <span className="sr-only"> (se abre en una nueva pestaña)</span>
+                </>
+              ) : null}
+            </a>
           </li>
         ))}
       </ul>

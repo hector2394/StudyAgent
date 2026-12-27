@@ -42,6 +42,7 @@ Las funciones `*_ingestion_job` se conservan para compatibilidad. Ver
 |---|---|---|---|
 | POST | `/api/upload` | `multipart/form-data` con `file` | `{ document_id }` |
 | GET | `/api/documents` | — | `{ documents: Document[] }` |
+| GET | `/api/documents/[id]` | Sesión del propietario | PDF privado en línea, sin caché. El navegador interpreta `#page=N` |
 | DELETE | `/api/documents/[id]` | — | `{ ok: true }` |
 | GET | `/api/documents/[id]/status` | — | `{ status, error_message? }` |
 | POST | `/api/chat` | `{ messages, document_ids?, conversation_id? }` | Data stream del AI SDK, cabecera `x-conversation-id` |
