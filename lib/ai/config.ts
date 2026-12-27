@@ -46,7 +46,7 @@ export const AI_CONFIG = {
     chunkOverlapTokens: 100,
     matchThreshold: 0.5,
     matchCount: 8,
-    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + BM25
+    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + ts_rank_cd
     // fusionados con RRF en `match_chunks_hybrid`. Hybrid requiere haber
     // aplicado la migración 004; mantenemos 'vector' como default para que
     // un despliegue sin la migración no rompa.

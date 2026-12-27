@@ -1,2 +1,3 @@
 tests/stack/verify.sh text eol=lf
 *.pdf binary
+evals/public/rankings.jsonl text eol=lf

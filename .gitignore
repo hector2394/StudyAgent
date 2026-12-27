@@ -17,6 +17,8 @@ evals/results/summaries/
 *.tsbuildinfo
 evals/results/adversarial/
 evals/results/*.json
+evals/results/public/
+evals/results/public.jsonl
 
 # Python evals (evals-py). uv.lock SÍ se commitea (reproducibilidad).
 evals-py/.venv/

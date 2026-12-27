@@ -18,8 +18,8 @@ issues are the source of truth for scoped work.
 - **Implemented — Reproducible local checks:** exact setup documentation,
   dependency locks, a secret-safe doctor command, and a deterministic demo
   fixture.
-- **Planned — Public evaluation baseline:** publish a redistributable corpus and
-  repeatable vector baseline ([#5](https://github.com/hectorjimenezpalomo/StudyAgent/issues/5)).
+- **Implemented — Public evaluation baseline.** [Replay or rebuild](evals/public/README.md)
+  the HotpotQA retrieval comparison ([#5](https://github.com/hector2394/StudyAgent/issues/5)).
 - **Planned — Demo media:** capture real, sanitized screenshots and a short
   walkthrough from the documented script ([#7](https://github.com/hectorjimenezpalomo/StudyAgent/issues/7)).
 - **Planned — Accessibility review:** audit the critical product flows and fix
@@ -60,9 +60,9 @@ citations with page metadata, persistent conversations, feedback, rate limits,
 privacy-preserving traces, an allowlisted admin view, two eval harnesses, and a
 local MCP server.
 
-Experimental today: hybrid BM25 + RRF retrieval, LLM/Cohere reranking, and
-Gemini chat generation. These options exist for comparison; the project does
-not claim they improve quality without corpus-specific results.
+Hybrid retrieval combines PostgreSQL full-text and vector ranks with RRF.
+It remains experimental, as do LLM/Cohere reranking and Gemini chat
+generation. The public experiment uses a separate local cross-encoder.
 
 Operational validation still belongs to each deployer: apply all migrations,
 configure `CRON_SECRET`, verify the scheduled worker, and exercise the private

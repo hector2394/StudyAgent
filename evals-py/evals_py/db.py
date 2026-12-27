@@ -1,7 +1,7 @@
 """Acceso a Supabase: mismos RPC que ``lib/ai/retrieval.ts``.
 
 - ``match_chunks``          (vector puro)
-- ``match_chunks_hybrid``   (pgvector + BM25 fusionados con RRF server-side)
+- ``match_chunks_hybrid``   (pgvector + ts_rank_cd fusionados con RRF server-side)
 
 Usa el cliente supabase-py con la service-role key (igual que ``evals/runner.ts``,
 que salta RLS deliberadamente para evaluar). Los argumentos de cada RPC son

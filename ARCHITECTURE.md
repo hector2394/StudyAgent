@@ -23,7 +23,7 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 | nombre | firma | uso |
 |---|---|---|
 | `match_chunks` | `(query_embedding vector(1536), match_threshold float, match_count int, p_user_id uuid, p_document_ids uuid[])` | Búsqueda vectorial filtrada por usuario. `security invoker`, respeta RLS |
-| `match_chunks_hybrid` | `(query_text text, query_embedding vector(1536), match_count int, candidate_multiplier int, rrf_k int, p_user_id uuid, p_document_ids uuid[])` | Búsqueda híbrida pgvector + BM25 (`tsvector` con config `simple`) fusionada server-side con Reciprocal Rank Fusion. `security invoker`. Requiere migración 004 |
+| `match_chunks_hybrid` | `(query_text text, query_embedding vector(1536), match_count int, candidate_multiplier int, rrf_k int, p_user_id uuid, p_document_ids uuid[])` | Combina pgvector y búsqueda de texto (`ts_rank_cd` con configuración `simple`) con Reciprocal Rank Fusion. `security invoker`. Requiere migración 004 |
 | `consume_chat_rate_limit` | `(p_limit int, p_window_seconds int)` | Consume una cuota fija para `auth.uid()` y devuelve `{ allowed, retry_after_seconds }` |
 | `claim_ingestion_job` | `(p_worker_id text)` | Reclama un job elegible con `FOR UPDATE SKIP LOCKED`. Solo `service_role` |
 | `complete_ingestion_job` | `(p_job_id uuid)` | Marca una ingesta completada. Solo `service_role` |
@@ -114,7 +114,9 @@ Bucket `documents`, privado, límite 25 MB, mime permitido `application/pdf`. Pa
 
 ## Evaluación
 
-Harness offline en `evals/`. Mide el pipeline RAG core (`embed → match_chunks → generateText`) contra un dataset etiquetado y reporta retrieval (recall@k, MRR, hit_rate@k), generation (faithfulness, answer_relevancy via LLM-as-judge) y latencia.
+La [evaluación pública](evals/public/README.md) ejecuta las migraciones 001, 002 y 004 en un contenedor desechable de pgvector. Evalúa la recuperación de párrafos con modelos locales y comparte los rankings con ambos evaluadores. No requiere datos de la aplicación.
+
+El evaluador privado en `evals/` mide el pipeline RAG (`embed → retrieval → generateText`) contra un conjunto etiquetado y reporta recuperación (recall@k, MRR, hit_rate@k), generación (faithfulness, answer_relevancy con un modelo como juez) y latencia.
 
 | archivo | rol |
 |---|---|

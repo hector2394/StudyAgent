@@ -8,7 +8,7 @@
  *
  * Modos de retrieval:
  * - `mode='vector'`: `match_chunks` (pgvector + threshold).
- * - `mode='hybrid'`: `match_chunks_hybrid` (pgvector + BM25 fusionados RRF
+ * - `mode='hybrid'`: `match_chunks_hybrid` (pgvector + ts_rank_cd fusionados RRF
  *   server-side). Requiere migración 004.
  *
  * Reranker (post-retrieval):
