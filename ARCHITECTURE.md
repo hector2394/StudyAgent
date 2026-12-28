@@ -51,7 +51,7 @@ Definidas en `lib/ai/tools.ts` y compuestas con `createAgentTools(context)`.
 |---|---|---|
 | `search_documents` | `query`, `document_ids?`, `top_k?` | Si la query menciona una página explícita (`pagina 1`, `page 1`), carga chunks por `page_number`; si no, embedea la query, llama `match_chunks` y devuelve chunks ordenados con `{document_title, page_number, chunk_id}` como fuentes. Si el retrieval vectorial queda vacío, usa un fallback léxico genérico (tokens de la query sin stopwords, sin diccionario de dominio) acotado a los documentos permitidos |
 | `generate_quiz` | `topic`, `num_questions`, `document_ids?` | RAG + `generateObject` con schema de `QuizQuestion[]` y fuentes recuperadas |
-| `generate_summary` | `document_id`, `length` | Carga todos los chunks del doc, resumen con `generateText` y fuente del documento |
+| `generate_summary` | `document_id`, `length` | Verifica que la lectura esté completa. Una llamada por defecto o notas por lotes y síntesis final con las páginas de origen. |
 | `generate_flashcards` | `topic`, `num_cards`, `document_ids?` | RAG + `generateObject` con schema de `Flashcard[]` y fuentes recuperadas |
 | `explain_concept` | `concept`, `level`, `document_ids?` | RAG + `generateText` con prompt ajustado al nivel y fuentes recuperadas |
 
@@ -102,6 +102,7 @@ Bucket `documents`, privado, límite 25 MB, mime permitido `application/pdf`. Pa
 - `rag`: `chunkSizeTokens=700`, `chunkOverlapTokens=100`, `matchThreshold=0.5`, `matchCount=8`, `retrievalMode` ('vector' por defecto, override via `RAG_RETRIEVAL_MODE`), `hybridRRFConstant=60`, `hybridCandidateMultiplier=4`, `rerankProvider` ('none' por defecto, override via `RERANK_PROVIDER`), `rerankCandidatePoolMultiplier=3`, `rerankLlmModel` (override via `RERANK_LLM_MODEL`)
 - `agent`: `maxSteps=5`, `maxTokensPerResponse=2000`
 - `limits`: `maxUploadBytes`, `maxQuizQuestions=20`, `maxFlashcards=30`
+- `summary`: hasta 96 fragmentos y 40 s por ejecución. El modo directo admite 64 KiB de texto. Con `SUMMARY_HIERARCHICAL=1`, [hasta seis lotes de 16 KiB](evals/summaries/README.md) y una síntesis. Los límites miden bytes UTF-8 del contenido, no tokens del proveedor.
 
 ## Evaluación
 

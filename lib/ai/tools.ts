@@ -4,8 +4,8 @@ import {
   buildExplainPrompt,
   buildFlashcardsPrompt,
   buildQuizPrompt,
-  buildSummaryPrompt,
 } from './prompts';
+import { planSummary, summarize } from './summary';
 import { AI_CONFIG } from './config';
 import { getChatModel } from './provider';
 import { retrieve, type RetrievalSupabase } from './retrieval';
@@ -17,7 +17,7 @@ type ChunkRow = Pick<
   'id' | 'document_id' | 'content' | 'chunk_index' | 'page_number'
 >;
 type DbError = { message: string };
-type QueryResult<T> = { data: T | null; error: DbError | null };
+type QueryResult<T> = { data: T | null; error: DbError | null; count?: number | null };
 type ChunkOrderQuery = {
   order(
     column: 'chunk_index',
@@ -28,7 +28,9 @@ type ChunkPageFilterQuery = {
   eq(column: 'page_number', value: number): ChunkOrderQuery;
 };
 type ChunkSelectQuery = {
-  eq(column: 'document_id', value: string): ChunkOrderQuery;
+  eq(column: 'document_id', value: string): ChunkOrderQuery & {
+    limit(rows: number): { abortSignal(signal: AbortSignal): ChunkOrderQuery };
+  };
   in(column: 'document_id', values: string[]): ChunkPageFilterQuery;
 };
 
@@ -38,7 +40,7 @@ export type AgentToolContext = {
   allowedDocuments: Array<Pick<Tables<'documents'>, 'id' | 'title'>>;
   supabase: RetrievalSupabase & {
     from(table: 'chunks'): {
-      select(columns: string): ChunkSelectQuery;
+      select(columns: string, options?: { count: 'exact' }): ChunkSelectQuery;
     };
   };
 };
@@ -97,6 +99,13 @@ const generateSummarySchema = z.object({
   document_id: z.string().uuid(),
   length: z.enum(['short', 'medium', 'long']).default('medium'),
 });
+
+const summaryRows = z.array(z.object({
+  document_id: z.string().uuid(),
+  content: z.string().refine(text => text.trim().length > 0),
+  chunk_index: z.number().int().nonnegative(),
+  page_number: z.number().int().positive().nullable(),
+})).min(1).max(AI_CONFIG.summary.maxRows);
 
 const generateFlashcardsSchema = z.object({
   topic: z.string().min(1),
@@ -382,7 +391,11 @@ async function searchDocuments(
   }
 }
 
-async function loadDocumentText(context: AgentToolContext, documentId: string) {
+async function loadDocumentText(
+  context: AgentToolContext,
+  documentId: string,
+  summarySignal?: AbortSignal
+) {
   if (!context.allowedDocumentIds.includes(documentId)) {
     return {
       text: '',
@@ -391,14 +404,16 @@ async function loadDocumentText(context: AgentToolContext, documentId: string) {
     };
   }
 
-  const { data, error } = await context.supabase
-    .from('chunks')
-    .select('id, document_id, content, chunk_index, page_number')
-    .eq('document_id', documentId)
-    .order('chunk_index', { ascending: true });
+  const query = context.supabase.from('chunks')
+    .select('id, document_id, content, chunk_index, page_number', summarySignal ? { count: 'exact' } : undefined)
+    .eq('document_id', documentId);
+  const ordered = summarySignal
+    ? query.limit(AI_CONFIG.summary.maxRows).abortSignal(summarySignal)
+    : query;
+  const { data, error, count } = await ordered.order('chunk_index', { ascending: true });
 
   if (error) {
-    console.error('[ai/tools] load document chunks', error);
+    console.error('[ai/tools] load document chunks');
     return {
       text: '',
       chunks: [] as ChunkRow[],
@@ -408,7 +423,7 @@ async function loadDocumentText(context: AgentToolContext, documentId: string) {
 
   const chunks = data ?? [];
   return {
-    text: chunks.map((chunk) => chunk.content).join('\n\n'),
+    count,
     chunks,
     error: chunks.length === 0 ? 'El documento no tiene chunks listos.' : null,
   };
@@ -469,19 +484,33 @@ export function createAgentTools(context: AgentToolContext) {
   const generateSummaryTool = tool({
     description: 'Resume un documento completo.',
     parameters: generateSummarySchema,
-    execute: async ({ document_id, length }) => {
-      const { text, error } = await loadDocumentText(context, document_id);
-      if (error) {
-        return { summary: '', sources: [] as SourceCitation[], message: error };
+    execute: async ({ document_id, length }, options) => {
+      const deadline = AbortSignal.timeout(AI_CONFIG.summary.timeoutMs);
+      const signal = options?.abortSignal ? AbortSignal.any([options.abortSignal, deadline]) : deadline;
+      const failure = (message: string) => ({ summary: '', sources: [] as SourceCitation[], message });
+      try {
+        const { chunks, count, error } = await loadDocumentText(context, document_id, signal);
+        if (error) return failure(error);
+
+        const rows = summaryRows.safeParse(chunks);
+        if (!rows.success || count !== rows.data.length
+          || rows.data.some((row, i) => row.document_id !== document_id || row.chunk_index !== i)) {
+          return failure('No se pudo leer el documento completo. Prueba con un documento más corto.');
+        }
+        const parts = planSummary(rows.data.map(row => row.content), AI_CONFIG.summary.hierarchical);
+        if (!parts) return failure('El documento supera el límite del resumen. Divide el PDF en partes.');
+
+        const summary = await summarize(parts, length, signal, request =>
+          generateText({ model: getChatModel(), maxRetries: 0, ...request })
+        );
+        if (!summary) return failure('No se pudo completar el resumen. Inténtalo de nuevo.');
+        const source = documentSource(context, document_id);
+        const pages = parts.length === 1 ? [null] : [...new Set(rows.data.map(row => row.page_number))];
+        return { summary, sources: pages.map(page_number => ({ ...source, page_number })) };
+      } catch {
+        console.error('[ai/tools] summary unavailable');
+        return failure('No se pudo cargar el documento.');
       }
-
-      const { text: summary } = await generateText({
-        model: getChatModel(),
-        prompt: buildSummaryPrompt(text, length),
-        maxTokens: AI_CONFIG.agent.maxTokensPerResponse,
-      });
-
-      return { summary, sources: [documentSource(context, document_id)] };
     },
   });
 
