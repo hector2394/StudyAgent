@@ -18,8 +18,9 @@ as measurable experiments instead of being enabled because they sound useful.
 
 - **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
   bucket; documents, chunks, conversations, and feedback are protected by RLS.
-- **Inspectable sources.** Tools return document, page, and chunk metadata.
-  Current links open the document row; a page-aware PDF viewer is planned in
+- **Inspectable sources.** Numbered sources in live and saved chats open
+  the private PDF through the owner's session. Sources without a page link
+  to the document row. The original viewer requirements are in
   [issue #1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1).
 - **Measurable retrieval.** Vector search is the default. Hybrid BM25 + RRF and
   LLM/Cohere reranking are experimental flags that can be compared with the
@@ -77,7 +78,8 @@ agent tools, configuration, and security boundaries.
 
 ## Five-minute local path
 
-Requirements: Node.js 20+, Docker, Supabase CLI, and an OpenAI API key.
+Use [a supported development version of Node.js](docs/setup.md#five-minute-local-path),
+Docker, Supabase CLI 2.108.0+ and an OpenAI API key.
 
 ```bash
 git clone https://github.com/hectorjimenezpalomo/StudyAgent.git
@@ -86,6 +88,7 @@ npm ci
 cp .env.example .env.local
 supabase start
 supabase db reset
+# Fill in .env.local using the values described below.
 npm run doctor
 npm run dev
 ```
@@ -95,15 +98,15 @@ local Supabase URL, anon key, and service-role key reported by the CLI into
 `.env.local`, add `OPENAI_API_KEY`, and replace `CRON_SECRET` with a long random
 value. The local Supabase configuration allows immediate email/password signup.
 
-After uploading a PDF, run the protected ingestion worker once:
-
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" \
-  http://localhost:3000/api/internal/ingest
-```
+After uploading a PDF, [run the local worker](docs/setup.md#process-a-local-upload)
+in a second terminal. Each invocation handles at most one queued document.
 
 See [`docs/setup.md`](docs/setup.md) for exact Windows commands, full setup,
 production notes, tests, MCP, and evals.
+
+To test a production build without a provider key, run the
+[deployment rehearsal](docs/stack.md) in a clean Linux checkout. It uses
+Chromium, disposable Supabase and scripted model replies.
 
 ## Example workflow
 
@@ -156,12 +159,27 @@ or [configure VS Code](docs/mcp.md#desktop-configuration).
 - API and service-role keys remain server-only.
 - Every application table has RLS; Storage paths are scoped by user ID.
 - Agent tools receive an allowed-document list in addition to database RLS.
-- Operational traces exclude prompts, answers, and PDF text.
+- Operational traces exclude prompts, answers and PDF text. The
+  [optional OpenTelemetry export](docs/tracing.md) sends stage timings
+  and status under a server-generated request ID. It defaults to off.
 - Eval result JSON can contain recovered private text and is gitignored.
 
 Read [`SECURITY.md`](SECURITY.md) before deploying or reporting a vulnerability.
 
+### Instructions inside a PDF
+
+The [document-instruction experiment](evals/adversarial/README.md) pairs
+24 Spanish study tasks with clean and altered pages. In the baseline
+with altered pages, a local model repeated an unwanted marker in 6 of 72
+decisions. **All six also included the expected answer codes.** A check
+for those codes alone would have missed every exposure. The guide links
+the PDFs, model responses and offline replay.
+
 ## Verification
+
+[Check deployment assumptions](docs/deployment.md) before accepting uploads.
+The guide covers account isolation, worker scheduling, upload limits and
+how to diagnose a growing queue.
 
 ```bash
 npm run lint
@@ -170,15 +188,18 @@ npm run test
 npm run build
 ```
 
-`npm run test:e2e` requires a configured local Supabase stack, OpenAI access, a
-test user, and `CRON_SECRET`. The manual RAG eval workflow additionally requires
-a populated private dataset and GitHub secrets.
+Run `npm run test:e2e -- citations.spec.ts` with local Supabase and a test
+account to check private PDF links without a model call. The full
+`npm run test:e2e` flow also needs OpenAI access and `CRON_SECRET`.
+See [setup](docs/setup.md) for the account and browser prerequisites.
+The manual RAG eval workflow requires a private dataset and GitHub secrets.
 
 ## Known limitations
 
 - The current application UI is Spanish-only.
 - Scanned PDFs are not OCR'd.
-- Citations do not yet open an embedded PDF at the cited page.
+- Page links rely on the browser's PDF viewer. Viewers that ignore
+  `#page=N` may open the first page. The link still shows the page number.
 - Full-document summaries are not hierarchical and may not suit very large
   PDFs.
 - No public deployment, demo media, evaluation corpus, or measured baseline is
@@ -193,9 +214,8 @@ in [`AGENTS.md`](AGENTS.md), and choose work from the
 
 ## Roadmap
 
-The roadmap distinguishes shipped behavior from experimental and planned work.
-Current priorities are reproducible setup, a public eval corpus, page-aware
-citations, adversarial evaluation, observability, and accessibility.
+See the [roadmap](ROADMAP.md) for what ships by default, which experiments
+require configuration, and what remains open.
 
 ## License
 
