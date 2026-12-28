@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { after } from 'next/server';
 import { ingestDocument } from '../ingest';
 import { processNextIngestionJob } from '../ingestion-jobs';
 import { createAdminClient } from '@/lib/supabase/admin';
+
+vi.mock('next/server', () => ({ after: vi.fn() }));
 
 vi.mock('../ingest', () => ({
   ingestDocument: vi.fn(),
@@ -45,7 +48,8 @@ function mockAdminClient(options: {
     }
     return { data: null, error: null };
   });
-  const insert = vi.fn(async () => ({ error: null }));
+  const insert = vi.fn<(event: { request_id: string }) => Promise<{ error: null }>>()
+    .mockResolvedValue({ error: null });
   const eq = vi.fn(async () => ({ error: null }));
   const update = vi.fn(() => ({ eq }));
   const from = vi.fn((table: string) => {
@@ -80,6 +84,36 @@ describe('processNextIngestionJob', () => {
     expect(insert).toHaveBeenCalledWith(
       expect.objectContaining({ stage: 'ingestion', status: 'ok', user_id: JOB.user_id })
     );
+  });
+
+  it('keeps failure details and identifiers in the worker when the collector is down', async () => {
+    const { insert } = mockAdminClient();
+    const post = vi.fn<typeof fetch>().mockRejectedValue(new Error('private-detail'));
+    vi.stubGlobal('fetch', post);
+    vi.stubEnv('STUDYAGENT_TRACING', 'otlp');
+    vi.stubEnv('OTEL_SDK_DISABLED', undefined);
+    vi.stubEnv('OTEL_EXPORTER_OTLP_TRACES_ENDPOINT', 'https://example.org/v1/traces');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      vi.mocked(ingestDocument).mockResolvedValue({ ok: false, error: 'private-pdf-text' });
+      await expect(processNextIngestionJob('private-worker')).resolves.toMatchObject({ status: 'retrying' });
+      const work = vi.mocked(after).mock.calls[0][0];
+      if (typeof work !== 'function') throw new Error('Expected deferred export');
+      await work();
+      const body = String(post.mock.calls[0][1]?.body);
+      expect(body).toContain(insert.mock.calls[0][0].request_id.replaceAll('-', ''));
+      expect(body).toContain('studyagent.ingestion');
+      expect(body).toContain('studyagent.document');
+      expect(body).not.toContain('"code":1');
+      for (const value of [JOB.id, JOB.user_id, JOB.document_id, 'private-']) {
+        expect(body).not.toContain(value);
+      }
+      expect(JSON.stringify(log.mock.calls)).not.toContain('private-detail');
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+      log.mockRestore();
+    }
   });
 
   it('reintenta una ingesta fallida y devuelve el documento a pending', async () => {

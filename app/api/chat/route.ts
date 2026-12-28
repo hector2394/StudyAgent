@@ -10,6 +10,7 @@ import {
   persistChatMessage,
   touchConversation,
 } from '@/lib/chat/persistence';
+import { startRequestTrace } from '@/lib/observability/otlp';
 import { recordUserTrace } from '@/lib/observability/traces';
 import { createClient } from '@/lib/supabase/server';
 import type { Tables } from '@/lib/supabase/types';
@@ -261,6 +262,7 @@ export async function POST(req: Request) {
     (document) => document.id
   );
 
+  const trace = startRequestTrace('chat', requestId, startedAt);
   if (readyDocumentIds.length === 0) {
     console.log(
       `[api/chat] messages=${messages.length} chunks=0 model=none estimated_tokens=0`
@@ -280,15 +282,9 @@ export async function POST(req: Request) {
       latencyMs: Date.now() - startedAt,
       metadata: { documents_ready: 0, response_kind: 'no_ready_documents' },
     });
+    trace?.end('ok');
     return createAssistantTextResponse(NO_READY_DOCUMENTS_MESSAGE, conversationId);
   }
-
-  const tools = createAgentTools({
-    userId: user.id,
-    allowedDocumentIds: readyDocumentIds,
-    allowedDocuments: (readyDocuments ?? []) as DocumentRow[],
-    supabase: supabase as unknown as AgentToolContext['supabase'],
-  });
 
   const promptHistory = await getConversationPromptMessages(supabase, conversationId);
   if (promptHistory.error || !promptHistory.messages) {
@@ -302,11 +298,26 @@ export async function POST(req: Request) {
 
   const activeChatModel =
     AI_CONFIG.provider === 'google' ? AI_CONFIG.googleChatModel : AI_CONFIG.chatModel;
+  const generation = trace?.child('generation');
+  const tools = createAgentTools({
+    startRetrieval: () => generation?.child('retrieval'),
+    userId: user.id,
+    allowedDocumentIds: readyDocumentIds,
+    allowedDocuments: (readyDocuments ?? []) as DocumentRow[],
+    supabase: supabase as unknown as AgentToolContext['supabase'],
+  });
   console.log(
     `[api/chat] messages=${messages.length} tools=${Object.keys(tools).join(',')} provider=${AI_CONFIG.provider} model=${activeChatModel} estimated_tokens=${estimatedTokens}`
   );
 
+  let lastStepAt: number | undefined;
+  let streamStatus: 'ok' | 'error' = 'ok';
   const result = streamText({
+    onStepFinish: ({ finishReason }) => {
+      lastStepAt = Date.now();
+      // The SDK reports an EOF without a provider finish frame as unknown.
+      if (finishReason === 'error' || finishReason === 'unknown') streamStatus = 'error';
+    },
     model: getChatModel(),
     system: SYSTEM_PROMPT_AGENT,
     messages: convertToCoreMessages(promptHistory.messages),
@@ -332,12 +343,13 @@ export async function POST(req: Request) {
       });
       await touchConversation(supabase, conversationId);
       const toolSummary = summarizeToolResults(toolResults);
+      generation?.end(streamStatus, lastStepAt);
       await recordUserTrace(supabase, {
         requestId,
         userId: user.id,
         conversationId,
         stage: 'chat',
-        status: 'ok',
+        status: streamStatus,
         latencyMs: Date.now() - startedAt,
         model: AI_CONFIG.chatModel,
         inputTokens: usage?.promptTokens,
@@ -348,6 +360,7 @@ export async function POST(req: Request) {
           ...toolSummary,
         },
       });
+      trace?.end(streamStatus);
     },
   });
 
@@ -356,6 +369,8 @@ export async function POST(req: Request) {
       'x-conversation-id': conversationId,
     },
     getErrorMessage(error) {
+      // The SDK can still run another tool after emitting an error chunk.
+      streamStatus = 'error';
       console.error('[api/chat] stream', error);
       return 'Error al generar respuesta';
     },

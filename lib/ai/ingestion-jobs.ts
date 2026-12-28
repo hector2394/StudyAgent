@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ingestDocument } from './ingest';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { startRequestTrace } from '@/lib/observability/otlp';
 
 const claimedJobSchema = z.object({
   id: z.string().uuid(),
@@ -29,6 +30,7 @@ function retryDelaySeconds(attempts: number) {
 }
 
 async function recordIngestionTrace(
+  requestId: string,
   userId: string,
   status: 'ok' | 'error',
   latencyMs: number,
@@ -37,7 +39,7 @@ async function recordIngestionTrace(
 ) {
   const supabase = createAdminClient();
   const { error } = await supabase.from('trace_events').insert({
-    request_id: crypto.randomUUID(),
+    request_id: requestId,
     user_id: userId,
     stage: 'ingestion',
     status,
@@ -85,6 +87,9 @@ export async function processNextIngestionJob(
 
   const attempt = { p_job_id: job.id, p_attempt: job.attempts, p_worker_id: workerId };
   const startedAt = Date.now();
+  const requestId = crypto.randomUUID();
+  const trace = startRequestTrace('ingestion', requestId, startedAt);
+  const document = trace?.child('document');
   const result = await ingestDocument(job.document_id);
   const { error: completeError } = result.ok
     ? await supabase.rpc('publish_ingestion_attempt', {
@@ -94,6 +99,7 @@ export async function processNextIngestionJob(
       })
     : { error: null };
   const latencyMs = Date.now() - startedAt;
+  document?.end(result.ok ? 'ok' : 'error');
 
   if (result.ok) {
     if (completeError) {
@@ -102,11 +108,12 @@ export async function processNextIngestionJob(
       throw new Error('No se pudo completar la ingesta');
     }
 
-    await recordIngestionTrace(job.user_id, 'ok', latencyMs, {
+    await recordIngestionTrace(requestId, job.user_id, 'ok', latencyMs, {
       job_id: job.id,
       document_id: job.document_id,
       attempt: job.attempts,
     });
+    trace?.end('ok');
     return { processed: true, documentId: job.document_id, status: 'completed' };
   }
 
@@ -130,6 +137,7 @@ export async function processNextIngestionJob(
   const retry = parsedRetry.data[0];
   const status = retry.retry_scheduled ? 'retrying' : 'failed';
   await recordIngestionTrace(
+    requestId,
     job.user_id,
     'error',
     latencyMs,
@@ -141,6 +149,7 @@ export async function processNextIngestionJob(
     },
     'ingestion_failed'
   );
+  trace?.end('error');
 
   return { processed: true, documentId: job.document_id, status };
 }

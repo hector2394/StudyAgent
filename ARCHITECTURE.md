@@ -142,7 +142,7 @@ components/
 lib/
   supabase/      client.ts, server.ts, admin.ts, types.ts (generado)
   ai/            chunker, embeddings, ingest, ingestion-jobs, tools, retrieval, rerank, prompts, provider, config
-  observability/  traces de metadatos operativos
+    observability/  traces de metadatos operativos y exportación OTLP opcional (docs/tracing.md)
   chat/          persistence (conversations + messages)
 evals/           harness offline (npm run eval)
 mcp-server/      servidor MCP stdio sobre las tools del agente (npm run mcp)

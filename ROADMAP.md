@@ -33,7 +33,7 @@ issues are the source of truth for scoped work.
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
 - **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
-- **Planned — Standard tracing:** add optional OpenTelemetry with a strict
+- **Experimental — Standard tracing.** [Opt in to OTLP export](docs/tracing.md) with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).
 - **Planned — International UI:** add English UI localization while retaining
   Spanish and unchanged prompt defaults ([#10](https://github.com/hectorjimenezpalomo/StudyAgent/issues/10)).

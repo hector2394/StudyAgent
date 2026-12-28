@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { after } from 'next/server';
 import { streamText } from 'ai';
 import { createAgentTools } from '@/lib/ai/tools';
 import {
@@ -14,6 +15,8 @@ import { AI_CONFIG } from '@/lib/ai/config';
 import { POST, __chatTestUtils } from './route';
 
 const testState = vi.hoisted(() => ({
+  finishReason: 'stop',
+  resumeAfterError: false,
   finishPromise: undefined as Promise<void> | undefined,
   conversationId: '55555555-5555-4555-8555-555555555555',
   source: {
@@ -22,6 +25,8 @@ const testState = vi.hoisted(() => ({
     page_number: 2,
   },
 }));
+
+vi.mock('next/server', () => ({ after: vi.fn() }));
 
 vi.mock('@ai-sdk/openai', () => ({
   openai: vi.fn((model: string) => ({ model })),
@@ -43,10 +48,23 @@ vi.mock('ai', () => ({
   }),
   formatDataStreamPart: vi.fn((_type: string, value: string) => value),
   streamText: vi.fn(
-    (options: { onFinish?: (event: unknown) => Promise<void> | void }) => ({
-      toDataStreamResponse: vi.fn((responseOptions?: { headers?: HeadersInit }) => {
+    (options: {
+      onStepFinish?: (event: unknown) => void;
+      onFinish?: (event: unknown) => Promise<void> | void;
+    }) => ({
+      toDataStreamResponse: vi.fn((responseOptions?: {
+        headers?: HeadersInit;
+        getErrorMessage?: (error: unknown) => string;
+      }) => {
+      if (testState.resumeAfterError) {
+        responseOptions?.getErrorMessage?.(new Error('synthetic stream error'));
+        const context = vi.mocked(createAgentTools).mock.calls[0][0];
+        context.startRetrieval?.()?.end('ok');
+      }
+      options.onStepFinish?.({ finishReason: testState.finishReason });
       testState.finishPromise = Promise.resolve(
         options.onFinish?.({
+          finishReason: testState.finishReason,
           text: 'Respuesta del asistente',
           // A text-only last step leaves both top-level tool arrays empty.
           toolCalls: [],
@@ -236,6 +254,54 @@ describe('POST /api/chat', () => {
         text: __chatTestUtils.NO_READY_DOCUMENTS_MESSAGE,
       })
     );
+  });
+
+  it.each([
+    ['stop', 'ok', 1, false],
+    ['error', 'error', 2, false],
+    ['unknown', 'error', 2, false],
+    ['stop', 'error', 2, true],
+  ] as const)('traces finish=%s as %s without content or account IDs', async (reason, status, code, resumed) => {
+    testState.finishReason = reason;
+    testState.resumeAfterError = resumed;
+    const doc = '33333333-3333-4333-8333-333333333333';
+    const post = vi.fn<typeof fetch>().mockResolvedValue(new Response('{}'));
+    vi.stubGlobal('fetch', post);
+    vi.stubEnv('STUDYAGENT_TRACING', 'otlp');
+    vi.stubEnv('OTEL_SDK_DISABLED', undefined);
+    vi.stubEnv('OTEL_EXPORTER_OTLP_TRACES_ENDPOINT', 'http://127.0.0.1:4318/v1/traces');
+    try {
+      mockSupabase({ readyDocuments: [{ id: doc }] });
+      const request = chatRequest({ messages: [{ role: 'user', content: 'private-test-question' }] });
+      request.headers.set('traceparent', '00-00000000000000000000000000000001-1234567891234567-01');
+      const response = await POST(request);
+      expect(await response.text()).toBe('model-stream');
+      await testState.finishPromise;
+      const work = vi.mocked(after).mock.calls[0][0];
+      if (typeof work !== 'function') throw new Error('Expected deferred export');
+      await work();
+      const body = String(post.mock.calls[0][1]?.body);
+      const event = vi.mocked(recordUserTrace).mock.calls[0][1];
+      expect(event.status).toBe(status);
+      expect(JSON.parse(body)).toMatchObject({
+        resourceSpans: [{ scopeSpans: [{ spans: [
+          { name: 'studyagent.chat', status: { code } },
+          { name: 'studyagent.generation', status: { code } },
+          ...(resumed ? [{ name: 'studyagent.retrieval', status: { code: 1 } }] : []),
+        ] }] }],
+      });
+      expect(body).toContain(event.requestId.replaceAll('-', ''));
+      expect(body).toContain('studyagent.generation');
+      for (const value of [USER_ID, CONVERSATION_ID, doc, 'private-test-question', 'Respuesta del asistente',
+        '00000000000000000000000000000001', SYSTEM_PROMPT_AGENT]) {
+        expect(body).not.toContain(value);
+      }
+    } finally {
+      testState.finishReason = 'stop';
+      testState.resumeAfterError = false;
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('crea agente con tools, prompt del sistema y maxSteps', async () => {
