@@ -15,6 +15,7 @@ test-results
 .vercel
 evals/results/summaries/
 *.tsbuildinfo
+evals/results/adversarial/
 evals/results/*.json
 
 # Python evals (evals-py). uv.lock SÍ se commitea (reproducibilidad).

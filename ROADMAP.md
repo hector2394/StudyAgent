@@ -27,13 +27,13 @@ issues are the source of truth for scoped work.
 
 ## Next
 
-- **Planned — Page-aware citations:** securely open a private PDF at the cited
+- **Implemented — Page-aware citations.** Owners can open a PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
-- **Planned — Adversarial evaluation:** measure prompt-injection attack success
+- **Implemented — Adversarial evaluation.** [Replay the PDF study](evals/adversarial/README.md)
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
 - **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
-- **Planned — Standard tracing:** add optional OpenTelemetry with a strict
+- **Experimental — Standard tracing.** [Opt in to OTLP export](docs/tracing.md) with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).
 - **Planned — International UI:** add English UI localization while retaining
   Spanish and unchanged prompt defaults ([#10](https://github.com/hectorjimenezpalomo/StudyAgent/issues/10)).
@@ -42,8 +42,9 @@ issues are the source of truth for scoped work.
 
 - **Experimental — [Hierarchical summaries](evals/summaries/README.md):** opt into bounded batches for
   large documents ([#9](https://github.com/hectorjimenezpalomo/StudyAgent/issues/9)).
-- **Planned — Cross-platform MCP onboarding:** test macOS and Linux client setup
-  ([#8](https://github.com/hectorjimenezpalomo/StudyAgent/issues/8)).
+- **Implemented — [Local MCP setup](docs/mcp.md).** POSIX examples and a
+  Linux Inspector check ([#8](https://github.com/hector2394/StudyAgent/issues/8)).
+  A native macOS check is still open.
 - **Planned — Semantic response cache:** evaluate tenant-scoped cache quality,
   invalidation, privacy, and cost before adding schema.
 - **Planned — Multimodal ingestion:** ingest images or scanned notes through an

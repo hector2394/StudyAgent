@@ -35,6 +35,7 @@ type ChunkSelectQuery = {
 };
 
 export type AgentToolContext = {
+  startRetrieval?: () => { end(status: 'ok' | 'error'): void } | undefined;
   userId: string;
   allowedDocumentIds: string[];
   allowedDocuments: Array<Pick<Tables<'documents'>, 'id' | 'title'>>;
@@ -255,12 +256,14 @@ async function loadChunksByPage(
   if (error) {
     console.error('[ai/tools] load page chunks', error);
     return {
+      failed: true,
       chunks: [] as ChunkResult[],
       message: 'No se pudo cargar la pagina solicitada.',
     };
   }
 
   return {
+    failed: false,
     chunks: pageRowsToChunks(data ?? [], topK),
     message:
       data && data.length > 0
@@ -276,15 +279,17 @@ async function retrieveLexicalFallback(
   topK: number
 ) {
   const terms = buildLexicalTerms(query);
-  if (terms.length === 0) return [];
+  if (terms.length === 0) return { chunks: [], failed: false };
 
+  let failed = false;
   const scoredChunks: Array<{ chunk: ChunkResult; score: number }> = [];
 
   for (const documentId of documentIds) {
     const document = context.allowedDocuments.find((item) => item.id === documentId);
     const documentTitleScore = scoreLexicalText(document?.title ?? '', terms);
-    const { chunks, error } = await loadDocumentText(context, documentId);
+    const { chunks, error, readFailed } = await loadDocumentText(context, documentId);
 
+    if (readFailed) failed = true;
     if (error) continue;
 
     for (const row of chunks) {
@@ -308,10 +313,11 @@ async function retrieveLexicalFallback(
     }
   }
 
-  return scoredChunks
+  const chunks = scoredChunks
     .sort((a, b) => b.score - a.score || a.chunk.chunk_index - b.chunk.chunk_index)
     .slice(0, topK)
     .map((item) => item.chunk);
+  return { chunks, failed };
 }
 
 function chunksToContext(context: AgentToolContext, chunks: ChunkResult[]) {
@@ -338,17 +344,21 @@ async function searchDocuments(
     };
   }
 
+  const span = context.startRetrieval?.();
+  let failed = false;
   try {
     const topK = params.top_k ?? AI_CONFIG.rag.matchCount;
     const requestedPage = extractRequestedPage(params.query);
 
     if (requestedPage !== null) {
-      const { chunks, message } = await loadChunksByPage(
+      const page = await loadChunksByPage(
         context,
         documentIds,
         requestedPage,
         topK
       );
+      failed = page.failed;
+      const { chunks, message } = page;
 
       return {
         chunks,
@@ -367,12 +377,14 @@ async function searchDocuments(
       return { chunks, sources: sourcesForChunks(context, chunks) };
     }
 
-    const fallbackChunks = await retrieveLexicalFallback(
+    const fallback = await retrieveLexicalFallback(
       context,
       documentIds,
       params.query,
       topK
     );
+    failed = fallback.failed;
+    const fallbackChunks = fallback.chunks;
 
     return {
       chunks: fallbackChunks,
@@ -382,12 +394,15 @@ async function searchDocuments(
         : {}),
     };
   } catch (err) {
+    failed = true;
     console.error('[ai/tools] search_documents', err);
     return {
       chunks: [] as ChunkResult[],
       sources: [] as SourceCitation[],
       message: 'No se pudo buscar en los documentos.',
     };
+  } finally {
+    span?.end(failed ? 'error' : 'ok');
   }
 }
 
@@ -415,6 +430,7 @@ async function loadDocumentText(
   if (error) {
     console.error('[ai/tools] load document chunks');
     return {
+      readFailed: true,
       text: '',
       chunks: [] as ChunkRow[],
       error: 'No se pudo cargar el documento.',
