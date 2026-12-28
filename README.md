@@ -150,8 +150,9 @@ work in [issue #5](https://github.com/hectorjimenezpalomo/StudyAgent/issues/5).
 `MCP_USER_ID`.
 
 Because the process bypasses RLS, **never expose it to a network, port, tunnel,
-or untrusted client**. Setup and threat boundaries are documented in
-[`docs/mcp.md`](docs/mcp.md).
+or untrusted client**. Follow the [local setup](docs/mcp.md) to
+[check a search with Inspector](docs/mcp.md#check-a-search-with-inspector)
+or [configure VS Code](docs/mcp.md#desktop-configuration).
 
 ## Security and privacy
 
