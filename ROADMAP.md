@@ -31,7 +31,7 @@ issues are the source of truth for scoped work.
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
 - **Planned — Adversarial evaluation:** measure prompt-injection attack success
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
-- **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
+- **Experimental — Query transforms.** [Compare direct, rewrite and HyDE](evals/query-study/README.md)
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
 - **Planned — Standard tracing:** add optional OpenTelemetry with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).
