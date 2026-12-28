@@ -1,0 +1,31 @@
+name: Deployment rehearsal
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'evals/**', 'evals-py/**']
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'evals/**', 'evals-py/**']
+
+permissions:
+  contents: read
+
+jobs:
+  local-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 3.8.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: bash tests/stack/verify.sh
