@@ -103,6 +103,10 @@ in a second terminal. Each invocation handles at most one queued document.
 See [`docs/setup.md`](docs/setup.md) for exact Windows commands, full setup,
 production notes, tests, MCP, and evals.
 
+To test a production build without a provider key, run the
+[deployment rehearsal](docs/stack.md) in a clean Linux checkout. It uses
+Chromium, disposable Supabase and scripted model replies.
+
 ## Example workflow
 
 1. Create a local account and upload a text-based PDF.
