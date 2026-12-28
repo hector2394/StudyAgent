@@ -43,6 +43,14 @@ ${question}
 Responde de forma concisa y cita las fuentes que usas (por número).`;
 }
 
+// The comparison changes the requested output format only. Retrieval uses the original question.
+export function buildCitedAnswerPrompt(question: string, passages: string[]): string {
+  const request = `${question}
+
+Return one JSON object with exactly two fields, "answer" and "sources". For "answer", give only the shortest English answer, such as a name, date, number, "yes" or "no". For "sources", list the distinct numbers of the passages you used. If the evidence is insufficient, use an empty string and an empty list. Do not include an explanation or Markdown.`;
+  return buildRagPrompt(request, passages.map(content => ({ content })));
+}
+
 /**
  * Prompt interno para generate_quiz. Espera respuesta JSON estricta.
  */
