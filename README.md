@@ -155,7 +155,9 @@ or untrusted client**. Setup and threat boundaries are documented in
 - API and service-role keys remain server-only.
 - Every application table has RLS; Storage paths are scoped by user ID.
 - Agent tools receive an allowed-document list in addition to database RLS.
-- Operational traces exclude prompts, answers, and PDF text.
+- Operational traces exclude prompts, answers and PDF text. The
+  [optional OpenTelemetry export](docs/tracing.md) sends stage timings
+  and status under a server-generated request ID. It defaults to off.
 - Eval result JSON can contain recovered private text and is gitignored.
 
 Read [`SECURITY.md`](SECURITY.md) before deploying or reporting a vulnerability.
