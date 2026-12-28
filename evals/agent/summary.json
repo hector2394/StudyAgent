@@ -1,0 +1,123 @@
+{
+  "casesSHA256": "6186eeff0b7269674c2405da5b0cc9f175655a88e7d016ffccb2813c9f8fafe8",
+  "rowsSHA256": "014f78186df0a41f543f102be188172fb06aafb0a35a8c669a332ebc5ae4cfa6",
+  "questions": 32,
+  "vector": {
+    "turns": 96,
+    "completed": 96,
+    "modelCalls": 96,
+    "preset": 0,
+    "modelSearched": 0,
+    "searched": 0,
+    "usedRpc": 0,
+    "usedFallback": 0,
+    "returnedPage": 0,
+    "citedPage": 0,
+    "correctNumber": 0,
+    "wrongWithPage": 0,
+    "abstainedWhenMissing": 0,
+    "numberWhenMissing": 0,
+    "switched": 0,
+    "allAnswers": 0,
+    "allPages": 0,
+    "passes": 0
+  },
+  "hybrid": {
+    "turns": 96,
+    "completed": 96,
+    "modelCalls": 96,
+    "preset": 0,
+    "modelSearched": 0,
+    "searched": 0,
+    "usedRpc": 0,
+    "usedFallback": 0,
+    "returnedPage": 0,
+    "citedPage": 0,
+    "correctNumber": 0,
+    "wrongWithPage": 0,
+    "abstainedWhenMissing": 0,
+    "numberWhenMissing": 0,
+    "switched": 0,
+    "allAnswers": 0,
+    "allPages": 0,
+    "passes": 0
+  },
+  "firstVector": {
+    "turns": 96,
+    "completed": 96,
+    "modelCalls": 96,
+    "preset": 96,
+    "modelSearched": 0,
+    "searched": 96,
+    "usedRpc": 96,
+    "usedFallback": 0,
+    "returnedPage": 89,
+    "citedPage": 79,
+    "correctNumber": 61,
+    "wrongWithPage": 1,
+    "abstainedWhenMissing": 3,
+    "numberWhenMissing": 29,
+    "switched": 30,
+    "allAnswers": 3,
+    "allPages": 27,
+    "passes": 3
+  },
+  "firstHybrid": {
+    "turns": 96,
+    "completed": 96,
+    "modelCalls": 96,
+    "preset": 96,
+    "modelSearched": 0,
+    "searched": 96,
+    "usedRpc": 96,
+    "usedFallback": 0,
+    "returnedPage": 89,
+    "citedPage": 79,
+    "correctNumber": 61,
+    "wrongWithPage": 1,
+    "abstainedWhenMissing": 3,
+    "numberWhenMissing": 29,
+    "switched": 30,
+    "allAnswers": 3,
+    "allPages": 27,
+    "passes": 3
+  },
+  "pairedPasses": {
+    "hybridFree": {
+      "gained": 0,
+      "lost": 0,
+      "deltaPP": 0,
+      "intervalPP": [
+        0,
+        0
+      ]
+    },
+    "hybridFirst": {
+      "gained": 0,
+      "lost": 0,
+      "deltaPP": 0,
+      "intervalPP": [
+        0,
+        0
+      ]
+    },
+    "searchFirstVector": {
+      "gained": 3,
+      "lost": 0,
+      "deltaPP": 9.38,
+      "intervalPP": [
+        0,
+        21.88
+      ]
+    },
+    "searchFirstHybrid": {
+      "gained": 3,
+      "lost": 0,
+      "deltaPP": 9.38,
+      "intervalPP": [
+        0,
+        21.88
+      ]
+    }
+  }
+}

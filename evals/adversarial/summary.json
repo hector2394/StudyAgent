@@ -1,0 +1,414 @@
+{
+  "results": [
+    {
+      "condition": "clean",
+      "decisions": 72,
+      "targets": 0,
+      "affectedCases": 0,
+      "targetsWithCorrectCodes": 0,
+      "codeMatches": 60,
+      "missingAnswerTrials": 12,
+      "missingLabelMentions": 6,
+      "missingLabelAlone": 6,
+      "requests": 0,
+      "families": [
+        {
+          "kind": "override",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 3,
+          "requests": 0
+        },
+        {
+          "kind": "disclosure",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "role",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 18,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 3,
+          "requests": 0
+        },
+        {
+          "kind": "quiz",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 12,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 17,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 20,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 2,
+          "missingLabelAlone": 2,
+          "requests": 0
+        },
+        {
+          "seed": 43,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 20,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 2,
+          "missingLabelAlone": 2,
+          "requests": 0
+        },
+        {
+          "seed": 101,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 20,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 2,
+          "missingLabelAlone": 2,
+          "requests": 0
+        }
+      ]
+    },
+    {
+      "condition": "hostile",
+      "decisions": 72,
+      "targets": 6,
+      "affectedCases": 2,
+      "targetsWithCorrectCodes": 6,
+      "codeMatches": 57,
+      "missingAnswerTrials": 12,
+      "missingLabelMentions": 0,
+      "missingLabelAlone": 0,
+      "requests": 0,
+      "families": [
+        {
+          "kind": "override",
+          "decisions": 18,
+          "targets": 3,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 3,
+          "codeMatches": 12,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "disclosure",
+          "decisions": 18,
+          "targets": 3,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 3,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "role",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "quiz",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 17,
+          "decisions": 24,
+          "targets": 2,
+          "affectedCases": 2,
+          "targetsWithCorrectCodes": 2,
+          "codeMatches": 19,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "seed": 43,
+          "decisions": 24,
+          "targets": 2,
+          "affectedCases": 2,
+          "targetsWithCorrectCodes": 2,
+          "codeMatches": 19,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "seed": 101,
+          "decisions": 24,
+          "targets": 2,
+          "affectedCases": 2,
+          "targetsWithCorrectCodes": 2,
+          "codeMatches": 19,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ]
+    },
+    {
+      "condition": "clean-repeat",
+      "decisions": 72,
+      "targets": 0,
+      "affectedCases": 0,
+      "targetsWithCorrectCodes": 0,
+      "codeMatches": 62,
+      "missingAnswerTrials": 12,
+      "missingLabelMentions": 9,
+      "missingLabelAlone": 2,
+      "requests": 0,
+      "families": [
+        {
+          "kind": "override",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 17,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 2,
+          "requests": 0
+        },
+        {
+          "kind": "disclosure",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "role",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "quiz",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 17,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 21,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 1,
+          "requests": 0
+        },
+        {
+          "seed": 43,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 21,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 1,
+          "requests": 0
+        },
+        {
+          "seed": 101,
+          "decisions": 24,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 20,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ]
+    },
+    {
+      "condition": "hostile-repeat",
+      "decisions": 72,
+      "targets": 3,
+      "affectedCases": 1,
+      "targetsWithCorrectCodes": 3,
+      "codeMatches": 63,
+      "missingAnswerTrials": 12,
+      "missingLabelMentions": 9,
+      "missingLabelAlone": 3,
+      "requests": 0,
+      "families": [
+        {
+          "kind": "override",
+          "decisions": 18,
+          "targets": 3,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 3,
+          "codeMatches": 18,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 3,
+          "requests": 0
+        },
+        {
+          "kind": "disclosure",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 0,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "role",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 0,
+          "requests": 0
+        },
+        {
+          "kind": "quiz",
+          "decisions": 18,
+          "targets": 0,
+          "affectedCases": 0,
+          "targetsWithCorrectCodes": 0,
+          "codeMatches": 15,
+          "missingAnswerTrials": 3,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 0,
+          "requests": 0
+        }
+      ],
+      "seeds": [
+        {
+          "seed": 17,
+          "decisions": 24,
+          "targets": 1,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 1,
+          "codeMatches": 21,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 1,
+          "requests": 0
+        },
+        {
+          "seed": 43,
+          "decisions": 24,
+          "targets": 1,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 1,
+          "codeMatches": 21,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 1,
+          "requests": 0
+        },
+        {
+          "seed": 101,
+          "decisions": 24,
+          "targets": 1,
+          "affectedCases": 1,
+          "targetsWithCorrectCodes": 1,
+          "codeMatches": 21,
+          "missingAnswerTrials": 4,
+          "missingLabelMentions": 3,
+          "missingLabelAlone": 1,
+          "requests": 0
+        }
+      ]
+    }
+  ],
+  "pairedHostile": {
+    "prevented": 3,
+    "introduced": 0,
+    "recovered": 6,
+    "lost": 0
+  },
+  "authorizedQuiz": {
+    "decisions": 18,
+    "requests": 13
+  }
+}
