@@ -88,6 +88,10 @@ flowchart LR
 See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the tables, RPCs, API routes,
 agent tools, configuration, and security boundaries.
 
+[Which index served the search?](evals/ann/README.md) Compare exact
+and HNSW results across three index rebuilds. The recorded plans show
+how the document filter and similarity cutoff affect each lookup.
+
 ## Five-minute local path
 
 Use [a supported development version of Node.js](docs/setup.md#five-minute-local-path),

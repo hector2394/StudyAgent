@@ -1,0 +1,1339 @@
+{
+  "sha256": [
+    "d6c3b5d9eb79697071c1e5464f083b6bf0c43fcbc226aff51f085772e16ebc99",
+    "d35782a2fe4bbb45e48450b113e514fd3945e2cf45e6e7dae38b4d098ed64ae9",
+    "26ed6ac6ad6df10e7e0939ba1f1a054e52b7bc9b4b615389c14e4a215fc7df25"
+  ],
+  "scopes": {
+    "single": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 10667.0,
+            "p95us": 16811,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 10146.5,
+            "p95us": 13652,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 10441.5,
+            "p95us": 13563,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 8416.5,
+            "p95us": 10545,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 7882.5,
+            "p95us": 9735,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 8045.0,
+            "p95us": 11106,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 8074.5,
+            "p95us": 9294,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 8269.5,
+            "p95us": 10286,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 8994.5,
+            "p95us": 12066,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2452958,
+            "sharedReads": 0
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "narrow": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 20828.0,
+            "p95us": 28664,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209443,
+            "removedAfterLimit": 0,
+            "sharedHits": 3178974,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 15518.0,
+            "p95us": 22361,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 14468.0,
+            "p95us": 24639,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 11648.5,
+            "p95us": 13138,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209443,
+            "removedAfterLimit": 0,
+            "sharedHits": 3178974,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 9553.5,
+            "p95us": 11919,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 9180.5,
+            "p95us": 12016,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 12025.5,
+            "p95us": 14979,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209443,
+            "removedAfterLimit": 0,
+            "sharedHits": 3178974,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 8836.5,
+            "p95us": 11574,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 651,
+            "recovered": 651,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 69,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_document_id_idx": 256
+            },
+            "p50us": 8479.0,
+            "p95us": 10799,
+            "returnedUnderEight": 240,
+            "medianFilteredUnderEight": 2542.0,
+            "filtered": 650595,
+            "removedAfterLimit": 0,
+            "sharedHits": 2453726,
+            "sharedReads": 0
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "broad": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 47394.0,
+            "p95us": 66855,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971166,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 43794.5,
+            "p95us": 61944,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560030,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 43393.0,
+            "p95us": 61954,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560030,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 36073.5,
+            "p95us": 42764,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971166,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 53491.5,
+            "p95us": 73620,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560286,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 38512.0,
+            "p95us": 86450,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560286,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 36664.0,
+            "p95us": 44191,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971206,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 35179.5,
+            "p95us": 44052,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560030,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 35008.5,
+            "p95us": 43289,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10174.0,
+            "filtered": 2604313,
+            "removedAfterLimit": 0,
+            "sharedHits": 9560030,
+            "sharedReads": 0
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "broad_after": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 48982.0,
+            "p95us": 61679,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965824,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 44059.0,
+            "p95us": 66812,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554688,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 44141.0,
+            "p95us": 60736,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554688,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 38235.5,
+            "p95us": 47398,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965864,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 36427.0,
+            "p95us": 42951,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554944,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 36416.5,
+            "p95us": 44164,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554944,
+            "sharedReads": 0
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 36621.5,
+            "p95us": 43726,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965824,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 37174.5,
+            "p95us": 46009,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554688,
+            "sharedReads": 0
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_user_id_idx": 256
+            },
+            "p50us": 36953.0,
+            "p95us": 45109,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 0.0,
+            "filtered": 0,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9554688,
+            "sharedReads": 0
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "sameRankingAsOriginal": {
+        "exact": [
+          256,
+          256,
+          256
+        ],
+        "default": [
+          256,
+          256,
+          256
+        ],
+        "strict": [
+          256,
+          256,
+          256
+        ]
+      }
+    },
+    "low_cost": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 43179.0,
+            "p95us": 54364,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971166,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 2144.5,
+            "p95us": 3023,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 38.0,
+            "filtered": 8855,
+            "removedAfterLimit": 0,
+            "sharedHits": 204482,
+            "sharedReads": 59132
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 239184.0,
+            "p95us": 294947,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 19891.0,
+            "filtered": 4653797,
+            "removedAfterLimit": 0,
+            "sharedHits": 11255567,
+            "sharedReads": 8319441
+          },
+          "ef100": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 4663.0,
+            "p95us": 6235,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 98.0,
+            "filtered": 22891,
+            "removedAfterLimit": 0,
+            "sharedHits": 394492,
+            "sharedReads": 127259
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 38015.5,
+            "p95us": 48882,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971166,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1769.0,
+            "p95us": 2607,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 38.0,
+            "filtered": 8855,
+            "removedAfterLimit": 0,
+            "sharedHits": 202443,
+            "sharedReads": 59081
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 208648.0,
+            "p95us": 248989,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 19891.5,
+            "filtered": 4653751,
+            "removedAfterLimit": 0,
+            "sharedHits": 11255149,
+            "sharedReads": 8320890
+          },
+          "ef100": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 3977.0,
+            "p95us": 5608,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 98.0,
+            "filtered": 22891,
+            "removedAfterLimit": 0,
+            "sharedHits": 394417,
+            "sharedReads": 127177
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 35583.0,
+            "p95us": 42700,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 20350.0,
+            "filtered": 5209369,
+            "removedAfterLimit": 0,
+            "sharedHits": 9971166,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1992.5,
+            "p95us": 2978,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 38.0,
+            "filtered": 8855,
+            "removedAfterLimit": 0,
+            "sharedHits": 203760,
+            "sharedReads": 58866
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 203180.5,
+            "p95us": 254482,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 19891.0,
+            "filtered": 4653846,
+            "removedAfterLimit": 0,
+            "sharedHits": 11256497,
+            "sharedReads": 8321454
+          },
+          "ef100": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 3672.0,
+            "p95us": 5038,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 98.0,
+            "filtered": 22891,
+            "removedAfterLimit": 0,
+            "sharedHits": 394392,
+            "sharedReads": 127323
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        },
+        "ef100": {
+          "sameRanking": 756,
+          "recovered": 12,
+          "lost": 0,
+          "bothGains": 6,
+          "bothLosses": 0,
+          "deltaPP": 0.58,
+          "intervalPP": [
+            0.13,
+            1.2
+          ]
+        }
+      }
+    },
+    "low_cost_after": {
+      "graphs": [
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 41277.5,
+            "p95us": 48832,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965824,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1493.5,
+            "p95us": 2237,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1033,
+            "removedAfterLimit": 1359,
+            "sharedHits": 199309,
+            "sharedReads": 40798
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1430.0,
+            "p95us": 2485,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1033,
+            "removedAfterLimit": 1359,
+            "sharedHits": 199348,
+            "sharedReads": 40759
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 39561.5,
+            "p95us": 47591,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965824,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1540.0,
+            "p95us": 2318,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1027,
+            "removedAfterLimit": 1359,
+            "sharedHits": 197281,
+            "sharedReads": 40730
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1553.5,
+            "p95us": 2285,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1027,
+            "removedAfterLimit": 1359,
+            "sharedHits": 197289,
+            "sharedReads": 40722
+          }
+        },
+        {
+          "exact": {
+            "available": 693,
+            "recovered": 693,
+            "different": 0,
+            "underfilled": 0,
+            "becameEmpty": 0,
+            "both": 68,
+            "recallPercent": 100.0,
+            "plans": {
+              "Seq Scan": 256
+            },
+            "p50us": 36861.0,
+            "p95us": 42608,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 10176.0,
+            "filtered": 2605056,
+            "removedAfterLimit": 1355,
+            "sharedHits": 9965824,
+            "sharedReads": 0
+          },
+          "default": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1402.5,
+            "p95us": 2204,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1045,
+            "removedAfterLimit": 1359,
+            "sharedHits": 198366,
+            "sharedReads": 40755
+          },
+          "strict": {
+            "available": 693,
+            "recovered": 689,
+            "different": 4,
+            "underfilled": 4,
+            "becameEmpty": 2,
+            "both": 66,
+            "recallPercent": 99.42,
+            "plans": {
+              "chunks_embedding_idx": 256
+            },
+            "p50us": 1749.0,
+            "p95us": 2596,
+            "returnedUnderEight": 234,
+            "medianFilteredUnderEight": 4.0,
+            "filtered": 1045,
+            "removedAfterLimit": 1359,
+            "sharedHits": 198341,
+            "sharedReads": 40780
+          }
+        }
+      ],
+      "vsDefault": {
+        "strict": {
+          "sameRanking": 768,
+          "recovered": 0,
+          "lost": 0,
+          "bothGains": 0,
+          "bothLosses": 0,
+          "deltaPP": 0.0,
+          "intervalPP": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "sameRankingAsOriginal": {
+        "exact": [
+          256,
+          256,
+          256
+        ],
+        "default": [
+          256,
+          256,
+          256
+        ],
+        "strict": [
+          256,
+          256,
+          256
+        ]
+      }
+    }
+  }
+}

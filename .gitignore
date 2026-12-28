@@ -13,6 +13,7 @@ coverage
 evals/results/answers/
 playwright-report
 test-results
+evals/results/ann/
 .turbo
 .vercel
 evals/results/summaries/
