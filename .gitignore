@@ -9,6 +9,7 @@ out
 .vscode
 .idea
 coverage
+evals/results/answers/
 playwright-report
 test-results
 .turbo
