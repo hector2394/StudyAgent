@@ -17,9 +17,9 @@
     "doctor": "node scripts/doctor.mjs",
     "demo:fixture": "node scripts/generate-demo-pdf.mjs",
     "db:types": "supabase gen types typescript --local > lib/supabase/types.ts",
-    "eval": "node --import tsx --env-file=.env.local evals/runner.ts",
+    "eval": "node --experimental-websocket --import tsx --env-file=.env.local evals/runner.ts",
     "eval:compare": "node --import tsx evals/compare.ts",
-    "mcp": "node --import tsx --env-file=.env.local mcp-server/index.ts"
+    "mcp": "node --experimental-websocket --import tsx --env-file=.env.local mcp-server/index.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^1.2.22",
