@@ -35,11 +35,15 @@ recuperados contra esas etiquetas):
 1. Asegúrate de tener `.env.local` con `NEXT_PUBLIC_SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY` y `OPENAI_API_KEY`.
 2. Sube PDFs reales por la app (`/documents`) y espera a que pasen a `ready`.
-3. Edita `evals/dataset.jsonl` con casos reales (ver formato más abajo).
-4. Ejecuta:
+3. Guarda los [casos](#formato-del-dataset) fuera del repositorio. Crea
+   una carpeta `studyagent-private` junto a la del proyecto y guarda allí
+   `cases.jsonl`. El archivo `evals/dataset.jsonl` está bajo control de
+   versiones. No escribas en él preguntas ni identificadores privados.
+4. Desde la raíz del proyecto, ejecuta el evaluador. Las llamadas al
+   proveedor pueden generar cargos.
 
 ```bash
-npm run eval
+npm run eval -- ../studyagent-private/cases.jsonl
 ```
 
 Resultados:
@@ -48,14 +52,9 @@ Resultados:
   (incluye respuestas literales y chunks recuperados por caso, útil para
   post-mortem).
 
-Por defecto usa `evals/dataset.jsonl`. Para correr otro dataset (p. ej. el
-sintético, ver abajo) pásalo como argumento:
-
-```bash
-npm run eval -- evals/dataset.synthetic.jsonl
-```
-
-La ruta usada queda registrada en `config.dataset` del `RunReport`.
+Sin una ruta explícita, el comando usa `evals/dataset.jsonl`. El informe
+guarda la ruta en `config.dataset` y puede incluir preguntas, respuestas
+y fragmentos recuperados. No compartas los informes.
 
 El [flujo manual en GitHub Actions](../docs/eval-workflow.md) admite un
 conjunto de casos privado sin añadirlo al repositorio. Solo publica métricas
@@ -80,22 +79,23 @@ sin pisarse.
 
 ```bash
 # baseline: vector solo, sin reranker
-RAG_RETRIEVAL_MODE=vector RERANK_PROVIDER=none npm run eval
+RAG_RETRIEVAL_MODE=vector RERANK_PROVIDER=none npm run eval -- ../studyagent-private/cases.jsonl
 
 # A2: hybrid, sin reranker (requiere migración 004 aplicada)
-RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=none npm run eval
+RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=none npm run eval -- ../studyagent-private/cases.jsonl
 
 # A3: hybrid + reranker LLM
-RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=llm npm run eval
+RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=llm npm run eval -- ../studyagent-private/cases.jsonl
 
-# A3 con Cohere (requiere COHERE_API_KEY)
-RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=cohere COHERE_API_KEY=... npm run eval
+# A3 con Cohere (configura COHERE_API_KEY en .env.local)
+RAG_RETRIEVAL_MODE=hybrid RERANK_PROVIDER=cohere npm run eval -- ../studyagent-private/cases.jsonl
 
 # delta entre los dos últimos runs con configs distintas
 npm run eval:compare
 
-# delta entre runs concretos
-npm run eval:compare -- evals/results/<baseline>.json evals/results/<candidate>.json
+# Para elegir dos informes, pasa sus rutas.
+# Sustituye estos nombres de ejemplo por los archivos que generaste.
+npm run eval:compare -- evals/results/baseline.json evals/results/candidate.json
 ```
 
 `eval:compare` sin argumentos toma los dos runs más recientes que tengan
@@ -112,9 +112,9 @@ Cada variante activa añade una llamada al modelo de chat por pregunta
 que llega a la fase de recuperación. Se aplican las tarifas del proveedor.
 
 ```bash
-EVAL_QUERY_TRANSFORM=none npm run eval
-EVAL_QUERY_TRANSFORM=rewrite npm run eval
-EVAL_QUERY_TRANSFORM=hyde npm run eval
+EVAL_QUERY_TRANSFORM=none npm run eval -- ../studyagent-private/cases.jsonl
+EVAL_QUERY_TRANSFORM=rewrite npm run eval -- ../studyagent-private/cases.jsonl
+EVAL_QUERY_TRANSFORM=hyde npm run eval -- ../studyagent-private/cases.jsonl
 ```
 
 Pasa a `npm run eval:compare --` la ruta del informe `none` y la de cada
@@ -134,7 +134,7 @@ Los informes contienen preguntas y respuestas privadas. No los publiques.
 
 ## Formato del dataset
 
-`evals/dataset.jsonl`: un caso por línea, JSON válido. Líneas vacías y las que
+Escribe un objeto JSON por línea. Las líneas vacías y las que
 empiezan por `//` se ignoran. Schema (zod en `evals/types.ts`):
 
 ```jsonc
@@ -169,18 +169,34 @@ pregunta y copia sus `id` al campo `ground_truth_chunk_ids` del caso.
 
 ## Dataset sintético (generado por LLM)
 
-Etiquetar `ground_truth_chunk_ids` a mano no escala. El generador
-`evals-py/evals_py/synthesize.py` produce 100+ casos automáticamente: por cada
-chunk real genera una pregunta+respuesta con un LLM, y **el chunk origen ES el
-ground truth** (`ground_truth_chunk_ids = [chunk.id]`). Esto da potencia
-estadística a los deltas hybrid/rerank/provider.
+El generador toma fragmentos de documentos reales y pide al modelo que
+redacte preguntas y respuestas. Usa los identificadores de los fragmentos
+de origen como etiquetas. Guarda también estos casos fuera del repositorio.
+Cada ejecución usa una carpeta nueva. Si no hay fragmentos aptos, el
+generador puede terminar sin escribir nada. El ejemplo se detiene si
+falla la generación o si el archivo nuevo no contiene casos. Así evita
+evaluar por error los datos de una ejecución anterior.
+
+Desde la raíz, define `STUDY_USER_ID` en tu entorno local con el UUID de
+la cuenta de prueba. En Bash, ejecuta el bloque completo solo si tienes
+autorización para enviar los fragmentos al proveedor.
 
 ```bash
-cd evals-py
-uv run python -m evals_py.synthesize --user-id <uuid> --per-doc 30 --multi-hop
-# escribe ../evals/dataset.synthetic.jsonl
-cd ..
-npm run eval -- evals/dataset.synthetic.jsonl
+(
+  set -e
+  mkdir -p ../studyagent-private
+  run_dir=$(mktemp -d ../studyagent-private/run.XXXXXXXX)
+  cd evals-py
+  uv run --frozen python -m evals_py.synthesize \
+    --user-id "${STUDY_USER_ID:?}" --per-doc 30 --multi-hop \
+    --out "../$run_dir/synthetic.jsonl"
+  cd ..
+  if [[ ! -s "$run_dir/synthetic.jsonl" ]]; then
+    echo "No se generaron casos. Revisa los documentos de la cuenta." >&2
+    exit 1
+  fi
+  npm run eval -- "$run_dir/synthetic.jsonl"
+)
 ```
 
 **Sesgos del dataset sintético y mitigaciones:**

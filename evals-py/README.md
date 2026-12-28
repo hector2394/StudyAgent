@@ -12,7 +12,7 @@ Nivel 2. Motivación y decisiones en `../docs/adr/0002-evals-en-python-con-ragas
 
 ## Qué comparte con el harness TS
 
-- Mismo dataset: `../evals/dataset.jsonl` (validado con Pydantic).
+- Mismo formato de [casos JSONL](../evals/README.md#formato-del-dataset), validado con Pydantic.
 - Mismos RPC: `match_chunks` / `match_chunks_hybrid` con los mismos argumentos
   que `../lib/ai/retrieval.ts`.
 - Mismos embeddings: OpenAI `text-embedding-3-small` a 1536D (pega sobre el mismo
@@ -52,11 +52,17 @@ uv run pytest        # tests de paridad de métricas (no requieren red)
 Requiere `../.env.local` con `NEXT_PUBLIC_SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY` y `OPENAI_API_KEY` (se cargan automáticamente).
 
+Mantén los casos privados fuera del repositorio. El ejemplo usa el mismo
+archivo que el comando de TypeScript de la [guía](../evals/README.md#cómo-correrlo).
+La ruta parte de `evals-py/`. Las llamadas al proveedor pueden generar cargos.
+
 ```bash
-uv run python -m evals_py.runner                       # dataset por defecto
-uv run python -m evals_py.runner --dataset ../evals/dataset.synthetic.jsonl
-uv run python -m evals_py.runner --skip-ragas          # solo métricas propias
+uv run --frozen python -m evals_py.runner --dataset ../../studyagent-private/cases.jsonl
 ```
+
+Añade `--skip-ragas` para ejecutar solo las métricas propias. Si omites
+`--dataset`, el comando lee `../evals/dataset.jsonl`, un archivo bajo
+control de versiones. No guardes allí datos privados.
 
 Los ejes `RAG_RETRIEVAL_MODE` y `RERANK_PROVIDER` se leen del entorno igual que en
 el harness TS.

@@ -10,6 +10,39 @@ project follows semantic versioning for public releases.
 
 - Open-source governance, contribution, security, and community-health files.
 - Reproducible setup checks, demo documentation, and maintenance automation.
+- [Owner-only page links](docs/demo.md) in new and saved conversations.
+- [Public retrieval rankings](evals/public/README.md) and offline checks
+  for [answers and citations](evals/answers/README.md),
+  [changes to PDF evidence](evals/agent/README.md) and
+  [instructions in retrieved pages](evals/adversarial/README.md).
+- Experiments on [filtered HNSW scans](evals/ann/README.md),
+  [query transformations](evals/query-study/README.md) and
+  [hierarchical summaries](evals/summaries/README.md).
+- [Deployment checks](docs/stack.md), [MCP verification](docs/mcp.md)
+  and [optional OpenTelemetry export](docs/tracing.md).
+
+### Changed
+
+- [Worker rollout](docs/ingestion.md#rollout-and-recovery) requires
+  migrations 006 and 007 in order. Pause and drain old workers before
+  switching versions. Only the current attempt can replace the chunks
+  and mark an upload ready.
+- [Manual evaluations](docs/eval-workflow.md) validate every case before
+  publishing aggregate metrics. Keep datasets outside the checkout.
+- The [Python evaluator](evals-py/README.md) now uses Ragas 0.4.4. Re-run
+  the baseline with the same lock before comparing answer relevance.
+
+### Fixed
+
+- Preserve identifiers split by text spacing or line wraps when
+  [extracting new PDFs](tests/fixtures/README.md#text-spacing).
+- Check supported development tools during [setup](docs/setup.md)
+  and start the evaluation and MCP commands on supported Node 20 versions.
+
+### Security
+
+- Limit execution of the [worker functions](supabase/migrations/006_worker_function_grants.sql)
+  to the service role among API clients.
 
 ## [0.1.0] - 2026-08-12
 
@@ -39,5 +72,5 @@ project follows semantic versioning for public releases.
 - No public evaluation corpus, published baseline, or hosted demo is available.
 - The MCP server is single-user and local-only.
 
-[Unreleased]: https://github.com/hectorjimenezpalomo/StudyAgent/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/hectorjimenezpalomo/StudyAgent/releases/tag/v0.1.0
+[Unreleased]: https://github.com/hector2394/StudyAgent/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/hector2394/StudyAgent/releases/tag/v0.1.0

@@ -1,6 +1,11 @@
 # Launch plan
 
-Use one accurate message everywhere: StudyAgent is an evaluation-first open-source RAG study assistant for private documents. Link the repository and release, disclose the Spanish-only UI and missing public evaluation baseline, and use this CTA: “Try it, tell me what breaks, and open an issue if you find something useful to improve.”
+Describe StudyAgent as a self-hosted study assistant for private PDFs.
+Link the [walkthrough](../demo.md) and the [public retrieval study](../../evals/public/README.md).
+State that the interface is in Spanish and that the experiment uses
+English paragraphs and local models. Pair retrieval numbers with the
+[answer and citation results](../../evals/answers/README.md). Link the
+[release notes](../../CHANGELOG.md) for what is available in each version.
 
 - **GitHub profile:** pin the repository and summarize the working features and explicit limitations.
 - **Show HN:** lead with the technical problem, architecture, reproducible setup, and what was learned. Be available to answer implementation questions.

@@ -4,64 +4,76 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/hector2394/StudyAgent)](https://github.com/hector2394/StudyAgent/releases/latest)
 
-StudyAgent is a self-hosted study assistant for private PDFs. Upload course
-notes, ask questions with sources and turn the same material into quizzes
-and flashcards. A Postgres queue handles ingestion. Row-level security
-isolates each user's documents, chunks and conversations.
+StudyAgent is a self-hosted RAG app for private PDFs. Students can ask a
+question, open the cited page and turn their notes into flashcards or a
+quiz. It runs on Next.js, Supabase and pgvector. The interface is in Spanish.
 
-**How often does search find enough evidence?** On [256 public HotpotQA
-questions](evals/public/README.md), a local reranker put at least one
-supporting paragraph in the top five for **254** questions. It found
-**both** for **160**. The same candidates in vector order covered both
-for **121**. [Replay the scores](#rag-evaluation) without an API key or
-inspect a [case where reranking lost a source](evals/public/rankings.jsonl#L54).
+[Watch the 1:49 demo](docs/media/aurora.mp4?raw=true) ·
+[Run the app](#run-locally) ·
+[Replay the evaluations](#rag-evaluation) ·
+[Check the deployment](docs/stack.md)
 
-## Why StudyAgent?
+## Does better retrieval lead to better answers?
 
-[Watch the local walkthrough](docs/media/aurora.mp4?raw=true) (1:49, English
-captions) or [follow the screenshots](docs/demo.md). The demo uses one
-fictional handout and local models.
+A local cross-encoder reranked the same 24 unfiltered vector candidates
+for each of 256 English HotpotQA questions. The top five contained both
+supporting paragraphs for **39 more questions**. In a follow-up that
+required local Qwen3 to return integer citations, the number of exact
+answers with both correct citations rose by **one**.
 
-- **Private-document RAG.** PDFs are stored in a private, user-scoped Supabase
-  bucket; documents, chunks, conversations, and feedback are protected by RLS.
-- **Inspectable sources.** Numbered sources in live and saved chats open
-  the private PDF through the owner's session. Sources without a page link
-  to the document row. The original viewer requirements are in
-  [issue #1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1).
-- **Measurable retrieval.** Vector search is the default. Compare it with
-  PostgreSQL full-text search fused with vector ranks, or try a reranker.
-- **Reproducible evaluation code.** TypeScript and Python/Ragas harnesses share
-  a dataset contract and report retrieval, generation, and latency metrics.
-- **[Answer and citation checks](evals/answers/README.md).** On 256 HotpotQA
-  questions, reranking raised top-five coverage of both sources from 121 to
-  160. With numeric citations enforced, a local model gave the exact answer
-  and cited both sources in 36 cases before reranking and 37 after.
-- **Reusable tools.** The same five Zod-validated study tools power the web
-  agent and a local stdio MCP server.
-- **Provider boundary.** Chat generation can use OpenAI or Gemini; embeddings
-  remain on the fixed 1536-dimensional OpenAI model.
+| Outcome | Vector order | Reranked |
+|---|---:|---:|
+| [Both sources in the top five](evals/public/README.md#results) | 121 | 160 |
+| [Exact answer and both citations](evals/answers/README.md#three-ways-to-handle-citation-numbers) | 36 | 37 |
 
-**Does citing the right page mean the answer is right?** In a
-[local study of 384 chats](evals/agent/README.md), a model followed
-both versions of a changed assignment in 30 of 32 cases after search.
-When the assignment disappeared, it gave a number in 29 of 32 cases.
-The [keyword check](evals/agent/README.md#why-the-page-orders-matched)
-explains why vector and hybrid search returned identical page orders.
+Reranking brought both sources into the top five for 46 questions and
+lost a source on seven. Coverage rose by 15.2 percentage points (paired
+95% bootstrap interval +10.2 to +20.7). The answer and citation check
+gained 18 matches and lost 17, a change of +0.4 points (−3.9 to +5.1).
+That interval includes zero, so the evidence for an answer improvement
+is inconclusive.
+
+Why constrain citations? In the original run, Qwen3 returned citation
+numbers as strings in 267 of 512 replies. The strict parser rejected
+those replies. Only 10 answers in vector order and nine after reranking
+passed both checks.
+
+Replay both runs offline with Python 3.11+ from the repository root.
+Look for `available` and `joint` under `constrained` to check the table.
+
+```bash
+python evals/answers/replay.py
+```
+
+## From a PDF to a citation
+
+[![A Spanish answer gives review intervals of one, three and seven days and links to page 1 of the Aurora handout](docs/media/answer.png)](docs/demo.md)
+
+In [this recorded session](docs/demo.md), no vector result cleared the
+similarity threshold. Lexical search found the page with all three
+intervals. Check the [handout](tests/fixtures/studyagent-demo.pdf) or
+[plain text](tests/fixtures/studyagent-demo-source.txt), then follow the
+[flashcards and saved conversation](docs/demo.md#follow-the-evidence).
+The recording uses fictional notes and local models.
+
+### Can a wrong answer cite the right page?
+
+In a [384-chat study](evals/agent/README.md), local Qwen3 chose no tools
+in 192 free-choice turns. When the test supplied the first search, the
+model tracked changed assignments in 30 of 32 cases per search mode. When
+the requested assignment disappeared, it still gave a number in 29 of 32.
+[Inspect one reply](evals/agent/decisions.jsonl#L10) or check
+[why vector and hybrid search returned identical page orders](evals/agent/README.md#why-the-page-orders-matched).
 
 ## Features
 
-| Capability | Status | Notes |
-|---|---|---|
-| Email/password authentication | Implemented | Supabase Auth and SSR cookies |
-| Private PDF upload and durable ingestion | Implemented | Storage, Postgres queue, retries, cron worker |
-| Vector retrieval with citations | Implemented | pgvector/HNSW, document/page/chunk metadata |
-| Hybrid retrieval | Experimental | PostgreSQL full-text and vector ranks fused with RRF |
-| Optional reranking | Experimental | LLM listwise or Cohere multilingual rerank |
-| Quiz, flashcards, summary, explanation | Implemented | Structured tools with Zod schemas |
-| Persistent conversations and feedback | Implemented | User-scoped through RLS |
-| TypeScript and Python/Ragas eval harnesses | Implemented | [Public retrieval benchmark](evals/public/README.md) and private end-to-end evaluation |
-| Local MCP server | Implemented | Single-user stdio; never expose to a network |
-| OpenAI or Gemini chat generation | Experimental | OpenAI embeddings remain required |
+| Area | How it works |
+|---|---|
+| Accounts | Email and password sign-in with Supabase Auth. Row-level security isolates each user's documents, conversations and feedback. |
+| Ingestion | A Postgres queue drives [PDF processing](docs/ingestion.md). The worker publishes the chunks and marks the document ready in one transaction. |
+| Retrieval | Vector search with pgvector is the default. Hybrid search fuses full-text and vector ranks. LLM and Cohere reranking are optional. |
+| Study tools | Search, quizzes, flashcards, summaries and explanations share Zod schemas between the web app and the [local MCP server](docs/mcp.md). |
+| Providers | OpenAI or Gemini generates the chat reply. The app uses OpenAI for 1536-dimensional embeddings with either chat provider. |
 
 ## Architecture
 
@@ -96,21 +108,20 @@ agent tools, configuration, and security boundaries.
 and HNSW results across three index rebuilds. The recorded plans show
 how the document filter and similarity cutoff affect each lookup.
 
-## Five-minute local path
+## Run locally
 
 Use [a supported development version of Node.js](docs/setup.md#five-minute-local-path),
-Docker, Supabase CLI 2.108.0+ and an OpenAI API key.
+Docker, Supabase CLI 2.108.0+ and an OpenAI API key. Start with a new
+local project. The reset command clears the local database. Embeddings
+and model calls can incur provider charges.
 
 ```bash
-git clone https://github.com/hectorjimenezpalomo/StudyAgent.git
+git clone https://github.com/hector2394/StudyAgent.git
 cd StudyAgent
 npm ci
 cp .env.example .env.local
 supabase start
 supabase db reset
-# Fill in .env.local using the values described below.
-npm run doctor
-npm run dev
 ```
 
 PowerShell uses `Copy-Item .env.example .env.local` instead of `cp`. Copy the
@@ -118,8 +129,16 @@ local Supabase URL, anon key, and service-role key reported by the CLI into
 `.env.local`, add `OPENAI_API_KEY`, and replace `CRON_SECRET` with a long random
 value. The local Supabase configuration allows immediate email/password signup.
 
-After uploading a PDF, [run the local worker](docs/setup.md#process-a-local-upload)
-in a second terminal. Each invocation handles at most one queued document.
+```bash
+npm run doctor
+npm run dev
+```
+
+Open `http://localhost:3000` and create an account. Upload the
+[sample PDF](tests/fixtures/studyagent-demo.pdf), then [run the local worker](docs/setup.md#process-a-local-upload)
+in a second terminal. Each invocation handles at most one queued document. When
+the status is `ready`, ask a question, follow the source back to the PDF
+and reload the conversation to check that the citation persists.
 
 See [`docs/setup.md`](docs/setup.md) for exact Windows commands, full setup,
 production notes, tests, MCP, and evals.
@@ -127,82 +146,66 @@ production notes, tests, MCP, and evals.
 To test a production build without a provider key, run the
 [deployment rehearsal](docs/stack.md) in a clean Linux checkout. It uses
 Chromium, disposable Supabase and scripted model replies.
-
-## Example workflow
-
-[![StudyAgent answers a question about review intervals in Spanish and links to page 1 of studyagent-demo.pdf](docs/media/answer.png)](docs/demo.md)
-
-In the [recorded run](docs/demo.md), no vector result cleared the cutoff.
-Lexical search found the page that gives the three review intervals.
-The [source text](tests/fixtures/studyagent-demo-source.txt) lets you check
-the answer without running the app.
-
-1. Create a local account and upload a text-based PDF.
-2. Invoke the worker and wait for the document to become `ready`.
-3. Ask a factual question and inspect `search_documents` sources.
-4. Request a quiz or flashcards about the same material.
-5. Reload the conversation to verify persistence.
-6. Use the public benchmark to check the scoring code. Label representative
-   questions from your own PDFs before changing retrieval defaults.
-
-Try the [sample PDF and walkthrough](docs/demo.md).
+[View the runs on GitHub Actions](https://github.com/hector2394/StudyAgent/actions/workflows/stack.yml).
 
 ## RAG evaluation
 
-### Public retrieval benchmark
+### Replay the public studies
 
-From a clean checkout, run `npm ci` and replay the
-[saved rankings](evals/public/rankings.jsonl) with the TypeScript harness.
+From the repository root, install once with `npm ci`. These checks replay
+saved evidence without access to Supabase or model providers.
 
 ```bash
 npm run test -- evals/__tests__/public.test.ts
+node --import tsx evals/agent/replay.ts
 ```
 
-In the [local experiment](evals/public/README.md), removing the similarity
-cutoff raised two-source coverage at five from 62 to 121 questions out of
-256. Reranking the unfiltered top 24 gained 46 questions and lost seven,
-a net change of **+15.2 percentage points** (paired 95% bootstrap interval
-**+10.2 to +20.7**). Hybrid search covered both sources for 116 questions.
+In the [retrieval study](evals/public/README.md), 254 of 256 questions had
+at least one relevant paragraph in the first five after reranking. Only
+160 had both. Of the 96 remaining questions, **59 lacked a source in the
+candidate pool**. No reordering of those candidates could recover it.
+[Inspect a loss](evals/public/rankings.jsonl#L54) or
+[rebuild the rankings](evals/public/README.md#rebuild-the-rankings).
 
-These are English paragraph retrieval results with local models and the
-project's SQL. They do not measure answer accuracy or the app's OpenAI
-embeddings. [Rebuild the corpus and compare every rank](evals/public/README.md#rebuild-the-rankings)
-with Python, Docker and CPU inference.
+Removing the similarity cutoff raised two-source coverage from 62 to
+121 questions. Hybrid search covered 116. Comparing hybrid with the
+unfiltered baseline separates the effect of removing the cutoff from
+the effect of including full-text search.
 
-### Private documents
+[Rewrites and hypothetical passages](evals/query-study/README.md) covered
+both sources after reranking for 162 and 157 questions respectively,
+compared with 160 for the original queries. Both paired intervals include
+zero. These experiments leave the default vector search unchanged.
 
-Populate `evals/dataset.jsonl` with questions, answers and IDs from your
-own Supabase instance. Keep the data and reports private.
+### Evaluate private documents
 
-The TypeScript harness in [`evals/`](evals/README.md) measures recall@k, MRR,
-hit rate, LLM-judged faithfulness/relevancy, and latency. A
-[manual GitHub Actions run](docs/eval-workflow.md) checks that every case
-completed and publishes aggregate metrics. The Python harness in
-[`evals-py/`](evals-py/README.md) shares the retrieval and report contract and
-adds Ragas metrics.
-
-Start with `EVAL_QUERY_TRANSFORM=none` for direct search. In a separate
-[local study](evals/query-study/README.md) on 256 HotpotQA questions,
-both supporting paragraphs reached the top five after reranking for 160
-original queries, 162 rewrites and 157 hypothetical passages. The paired
-intervals for both changes include zero. The study also tests combining
-two searches on another 256 questions.
+Store questions and labels **outside the checkout**. Both harnesses read
+the [same JSONL format](evals/README.md#formato-del-dataset). For example,
+place `cases.jsonl` in a `studyagent-private` directory next to the repository.
+The local commands use your configured services and can incur charges.
 
 ```bash
-npm run eval
-npm run eval:compare
-
+npm run eval -- ../studyagent-private/cases.jsonl
 cd evals-py
 uv sync --frozen
-uv run python -m evals_py.runner
+uv run --frozen python -m evals_py.runner --dataset ../../studyagent-private/cases.jsonl
 ```
+
+The [TypeScript harness](evals/README.md) measures recall, mean reciprocal
+rank, hit rate, judged faithfulness and relevance, and latency. The
+[Python harness](evals-py/README.md) adds Ragas metrics. Keep the same data,
+index and dependency versions when comparing settings.
+
+From the repository root, pass both report paths to `npm run eval:compare --`.
+Without paths, it looks for two different configurations, which can skip a
+run that used the same settings. The [manual workflow](docs/eval-workflow.md)
+checks that every case completed before publishing aggregate metrics.
 
 ## MCP integration
 
 `npm run mcp` starts a local stdio server exposing `search_documents`,
 `generate_quiz`, `generate_summary`, `generate_flashcards`, and
-`explain_concept`. It uses a service-role client scoped in depth to one
-`MCP_USER_ID`.
+`explain_concept`. It uses a service-role client scoped to one `MCP_USER_ID`.
 
 Because the process bypasses RLS, **never expose it to a network, port, tunnel,
 or untrusted client**. Follow the [local setup](docs/mcp.md) to
@@ -211,8 +214,8 @@ or [configure VS Code](docs/mcp.md#desktop-configuration).
 
 ## Security and privacy
 
-- API and service-role keys remain server-only.
-- Every application table has RLS; Storage paths are scoped by user ID.
+- Provider keys and the Supabase service-role key remain server-only.
+- Each application table enforces row-level security. Storage paths are scoped by user ID.
 - Agent tools receive an allowed-document list in addition to database RLS.
 - Operational traces exclude prompts, answers and PDF text. The
   [optional OpenTelemetry export](docs/tracing.md) sends stage timings
@@ -260,23 +263,23 @@ calls per summary.
 - Scanned PDFs are not OCR'd.
 - Page links rely on the browser's PDF viewer. Viewers that ignore
   `#page=N` may open the first page. The link still shows the page number.
-- Full-document summaries are not hierarchical and may not suit very large
-  PDFs.
-- There is no official hosted demo. The public benchmark covers retrieval
-  on pre-segmented paragraphs and skips PDF parsing and generation.
+- The default summary uses a single bounded request. Larger inputs may
+  exceed its budget.
+- There is no hosted demo. Use the [local recording](docs/demo.md) or
+  [run the deployment rehearsal](docs/stack.md).
 - The MCP server is local, single-user, and trusted-client only.
 
 ## Contributing
 
 Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the security invariants
 in [`AGENTS.md`](AGENTS.md), and choose work from the
-[`ROADMAP.md`](ROADMAP.md) or [open issues](https://github.com/hectorjimenezpalomo/StudyAgent/issues).
-
-## Roadmap
-
-See the [roadmap](ROADMAP.md) for what ships by default, which experiments
-require configuration, and what remains open.
+[`ROADMAP.md`](ROADMAP.md) or [open issues](https://github.com/hector2394/StudyAgent/issues).
 
 ## License
 
-StudyAgent is available under the [MIT License](LICENSE).
+The code uses the [MIT License](LICENSE). The HotpotQA study artifacts have
+separate CC BY-SA 4.0 attribution and reuse terms. See the notes for
+[retrieval](evals/public/README.md#attribution),
+[answers](evals/answers/README.md#attribution),
+[query expansion](evals/query-study/README.md#attribution) and
+[index search](evals/ann/README.md#attribution).
