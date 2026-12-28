@@ -57,6 +57,7 @@ export async function runPipeline(
     userId,
     documentIds,
     topK: AI_CONFIG.rag.matchCount,
+    requireCompleteRerank: true,
     mode,
   });
   const retrieval_ms = Date.now() - tRetrievalStart;

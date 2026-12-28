@@ -57,6 +57,17 @@ npm run eval -- evals/dataset.synthetic.jsonl
 
 La ruta usada queda registrada en `config.dataset` del `RunReport`.
 
+El [flujo manual en GitHub Actions](../docs/eval-workflow.md) admite un
+conjunto de casos privado sin añadirlo al repositorio. Solo publica métricas
+agregadas si se completan todos los casos. Para revisar preguntas, respuestas
+y errores individuales, ejecuta el comando local y conserva el informe en privado.
+
+Si el reranker falla o devuelve índices incompletos, repetidos o fuera de
+rango, el evaluador marca el caso como fallido. El LLM debe puntuar todos
+los candidatos antes de ordenar y recortar la lista. A Cohere solo se le
+exigen los primeros resultados solicitados. El chat conserva el orden
+original si el proveedor lanza un error.
+
 ### Comparar configuraciones (retrieval + reranker)
 
 Dos flags controlan la búsqueda y el orden de los resultados.

@@ -18,9 +18,9 @@ import path from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AI_CONFIG } from '../lib/ai/config';
 import { judgeAnswerRelevancy, judgeFaithfulness } from './judge';
-import { average, hitRateAtK, meanReciprocalRank, percentile, recallAtK } from './metrics';
+import { aggregate, retrievalMetrics } from './metrics';
 import { runPipeline } from './pipeline';
-import { evalCaseSchema, type AggregateMetrics, type CaseResult, type EvalCase, type RunReport } from './types';
+import { evalCaseSchema, type CaseResult, type EvalCase, type RunReport } from './types';
 
 const EVALS_DIR = path.resolve(import.meta.dirname);
 const DEFAULT_DATASET_PATH = path.join(EVALS_DIR, 'dataset.jsonl');
@@ -154,14 +154,7 @@ async function runCase(supabase: SupabaseClient, caseDef: EvalCase): Promise<Cas
     question: caseDef.question,
     transform_status: pipeline.transformStatus,
     has_ground_truth: caseDef.ground_truth_chunk_ids.length > 0,
-    retrieval: {
-      recall_at_5: recallAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 5),
-      recall_at_8: recallAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 8),
-      mrr: meanReciprocalRank(retrievedIds, caseDef.ground_truth_chunk_ids),
-      hit_rate_at_5: hitRateAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 5),
-      hit_rate_at_8: hitRateAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 8),
-      retrieved_chunk_ids: retrievedIds,
-    },
+    retrieval: retrievalMetrics(retrievedIds, caseDef.ground_truth_chunk_ids),
     generation: {
       faithfulness: faithfulness.score,
       answer_relevancy: relevancy.score,
@@ -172,32 +165,6 @@ async function runCase(supabase: SupabaseClient, caseDef: EvalCase): Promise<Cas
       generation_ms: pipeline.generation_ms,
       judge_ms,
       total_ms,
-    },
-  };
-}
-
-function aggregate(cases: CaseResult[]): AggregateMetrics {
-  const totals = cases.map((c) => c.latency.total_ms);
-  const successfulCases = cases.filter((c) => !c.error);
-  const labeledCases = successfulCases.filter((c) => c.has_ground_truth);
-
-  return {
-    n_cases: cases.length,
-    n_with_ground_truth: labeledCases.length,
-    retrieval: {
-      avg_recall_at_5: average(labeledCases.map((c) => c.retrieval.recall_at_5)),
-      avg_recall_at_8: average(labeledCases.map((c) => c.retrieval.recall_at_8)),
-      avg_mrr: average(labeledCases.map((c) => c.retrieval.mrr)),
-      avg_hit_rate_at_5: average(labeledCases.map((c) => c.retrieval.hit_rate_at_5)),
-      avg_hit_rate_at_8: average(labeledCases.map((c) => c.retrieval.hit_rate_at_8)),
-    },
-    generation: {
-      avg_faithfulness: average(successfulCases.map((c) => c.generation.faithfulness)),
-      avg_answer_relevancy: average(successfulCases.map((c) => c.generation.answer_relevancy)),
-    },
-    latency: {
-      avg_total_ms: average(totals),
-      p95_total_ms: percentile(totals, 95),
     },
   };
 }

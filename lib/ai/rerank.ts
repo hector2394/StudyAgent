@@ -26,6 +26,7 @@ export interface RerankInput {
   query: string;
   documents: { id: string; content: string }[];
   topK: number;
+  requireComplete?: boolean;
 }
 
 export interface RerankedDocument {
@@ -35,6 +36,13 @@ export interface RerankedDocument {
 
 export interface Reranker {
   rerank(input: RerankInput): Promise<RerankedDocument[]>;
+}
+
+function checkIndices(indices: number[], poolSize: number, expected: number): void {
+  if (indices.length !== expected || new Set(indices).size !== expected ||
+      indices.some(index => index < 0 || index >= poolSize)) {
+    throw new Error('Invalid candidate indices');
+  }
 }
 
 function shuffle<T>(arr: readonly T[]): T[] {
@@ -76,6 +84,10 @@ export function createLlmReranker(
         ),
       });
 
+      // Check the whole shuffled pool before a valid-looking top K can hide missing scores.
+      if (input.requireComplete) {
+        checkIndices(object.scores.map(s => s.index - 1), shuffled.length, shuffled.length);
+      }
       return object.scores
         .filter((s) => s.index >= 1 && s.index <= shuffled.length)
         .sort((a, b) => b.score - a.score)
@@ -132,6 +144,10 @@ export function createCohereReranker(opts: CohereRerankerOptions): Reranker {
       const raw: unknown = await response.json();
       const parsed = cohereResponseSchema.parse(raw);
 
+      if (input.requireComplete) {
+        const size = input.documents.length;
+        checkIndices(parsed.results.map(r => r.index), size, Math.min(size, input.topK));
+      }
       return parsed.results
         .filter((r) => r.index < input.documents.length)
         .map((r) => ({
