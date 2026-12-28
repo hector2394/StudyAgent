@@ -19,6 +19,11 @@ const testState = vi.hoisted(() => ({
   resumeAfterError: false,
   finishPromise: undefined as Promise<void> | undefined,
   conversationId: '55555555-5555-4555-8555-555555555555',
+  source: {
+    document_id: '33333333-3333-4333-8333-333333333333',
+    document_title: 'Review.pdf',
+    page_number: 2,
+  },
 }));
 
 vi.mock('next/server', () => ({ after: vi.fn() }));
@@ -61,8 +66,31 @@ vi.mock('ai', () => ({
         options.onFinish?.({
           finishReason: testState.finishReason,
           text: 'Respuesta del asistente',
-          toolCalls: [{ toolCallId: 'call-1', toolName: 'search_documents', args: {} }],
-          toolResults: [{ toolCallId: 'call-1', result: { chunks: [] } }],
+          // A text-only last step leaves both top-level tool arrays empty.
+          toolCalls: [],
+          toolResults: [],
+          steps: [
+            {
+              toolCalls: [{ toolCallId: 'search', toolName: 'search_documents', args: {} }],
+              toolResults: [{
+                toolCallId: 'search',
+                toolName: 'search_documents',
+                result: {
+                  chunks: [{ content: 'raw-passage', similarity: 0.8 }],
+                  sources: [testState.source],
+                },
+              }],
+            },
+            {
+              toolCalls: [{ toolCallId: 'quiz', toolName: 'generate_quiz', args: {} }],
+              toolResults: [{
+                toolCallId: 'quiz',
+                toolName: 'generate_quiz',
+                result: { questions: [], message: 'Sin preguntas' },
+              }],
+            },
+            { toolCalls: [], toolResults: [] },
+          ],
         })
       );
       return new Response('model-stream', { headers: responseOptions?.headers });
@@ -318,15 +346,28 @@ describe('POST /api/chat', () => {
       expect.objectContaining({
         role: 'assistant',
         text: 'Respuesta del asistente',
-        toolCalls: expect.any(Array),
-        toolResults: expect.any(Array),
+        toolCalls: [
+          expect.objectContaining({ toolCallId: 'search' }),
+          expect.objectContaining({ toolCallId: 'quiz' }),
+        ],
+        toolResults: [
+          expect.objectContaining({ toolCallId: 'search', result: { sources: [testState.source] } }),
+          expect.objectContaining({ toolCallId: 'quiz', result: { questions: [], message: 'Sin preguntas' } }),
+        ],
       })
     );
     expect(touchConversation).toHaveBeenCalledWith(expect.any(Object), CONVERSATION_ID);
     expect(recordUserTrace).toHaveBeenCalledWith(
       expect.any(Object),
-      expect.objectContaining({ stage: 'chat', status: 'ok' })
+      expect.objectContaining({
+        stage: 'chat', status: 'ok',
+        metadata: expect.objectContaining({
+          tool_count: 2, retrieved_chunk_count: 1, average_retrieval_score: 0.8,
+        }),
+      })
     );
+    expect(JSON.stringify(vi.mocked(persistChatMessage).mock.calls)).not.toContain('raw-passage');
+    expect(JSON.stringify(vi.mocked(recordUserTrace).mock.calls)).not.toContain('raw-passage');
   });
 
   it('reutiliza conversation_id existente si viene en el body', async () => {

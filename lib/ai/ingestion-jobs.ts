@@ -7,9 +7,10 @@ const claimedJobSchema = z.object({
   id: z.string().uuid(),
   document_id: z.string().uuid(),
   user_id: z.string().uuid(),
-  attempts: z.number().int().positive(),
+  attempts: z.number().int().nonnegative(),
   max_attempts: z.number().int().positive(),
-});
+  terminal: z.boolean(),
+}).refine(job => job.terminal || (job.attempts > 0 && job.attempts <= job.max_attempts));
 
 const retryResultSchema = z.object({
   retry_scheduled: z.boolean(),
@@ -60,7 +61,7 @@ export async function processNextIngestionJob(
   workerId: string
 ): Promise<IngestionJobRun> {
   const supabase = createAdminClient();
-  const { data, error: claimError } = await supabase.rpc('claim_ingestion_job', {
+  const { data, error: claimError } = await supabase.rpc('claim_ingestion_attempt', {
     p_worker_id: workerId,
   });
 
@@ -69,7 +70,7 @@ export async function processNextIngestionJob(
     throw new Error('No se pudo reclamar una ingesta');
   }
 
-  const parsedJobs = z.array(claimedJobSchema).safeParse(data ?? []);
+  const parsedJobs = z.array(claimedJobSchema).max(1).safeParse(data ?? []);
   if (!parsedJobs.success) {
     console.error('[ai/ingestion-jobs] invalid claimed job', parsedJobs.error);
     throw new Error('La cola de ingesta devolvio una respuesta invalida');
@@ -80,20 +81,30 @@ export async function processNextIngestionJob(
     return { processed: false };
   }
 
+  if (job.terminal) {
+    return { processed: true, documentId: job.document_id, status: 'failed' };
+  }
+
+  const attempt = { p_job_id: job.id, p_attempt: job.attempts, p_worker_id: workerId };
   const startedAt = Date.now();
   const requestId = crypto.randomUUID();
   const trace = startRequestTrace('ingestion', requestId, startedAt);
   const document = trace?.child('document');
   const result = await ingestDocument(job.document_id);
+  const { error: completeError } = result.ok
+    ? await supabase.rpc('publish_ingestion_attempt', {
+        ...attempt,
+        p_chunks: result.chunks,
+        p_page_count: result.pageCount,
+      })
+    : { error: null };
   const latencyMs = Date.now() - startedAt;
   document?.end(result.ok ? 'ok' : 'error');
 
   if (result.ok) {
-    const { error: completeError } = await supabase.rpc('complete_ingestion_job', {
-      p_job_id: job.id,
-    });
     if (completeError) {
-      console.error('[ai/ingestion-jobs] complete', completeError);
+      // A lost response can follow a commit. Never undo it with an unconditional retry.
+      console.error('[ai/ingestion-jobs] complete', completeError.code);
       throw new Error('No se pudo completar la ingesta');
     }
 
@@ -106,8 +117,8 @@ export async function processNextIngestionJob(
     return { processed: true, documentId: job.document_id, status: 'completed' };
   }
 
-  const { data: retryData, error: retryError } = await supabase.rpc('retry_ingestion_job', {
-    p_job_id: job.id,
+  const { data: retryData, error: retryError } = await supabase.rpc('retry_ingestion_attempt', {
+    ...attempt,
     p_error: result.error,
     p_retry_delay_seconds: retryDelaySeconds(job.attempts),
   });
@@ -117,29 +128,14 @@ export async function processNextIngestionJob(
     throw new Error('No se pudo reprogramar la ingesta');
   }
 
-  const parsedRetry = z.array(retryResultSchema).safeParse(retryData ?? []);
-  if (!parsedRetry.success || !parsedRetry.data[0]) {
+  const parsedRetry = z.array(retryResultSchema).length(1).safeParse(retryData ?? []);
+  if (!parsedRetry.success || parsedRetry.data[0].attempts !== job.attempts) {
     console.error('[ai/ingestion-jobs] invalid retry response', parsedRetry.error);
     throw new Error('La cola de ingesta devolvio una respuesta invalida');
   }
 
   const retry = parsedRetry.data[0];
   const status = retry.retry_scheduled ? 'retrying' : 'failed';
-  const documentError = retry.retry_scheduled
-    ? 'La ingesta falló temporalmente y se reintentará automáticamente.'
-    : result.error;
-
-  const { error: documentErrorUpdate } = await supabase
-    .from('documents')
-    .update({
-      status: retry.retry_scheduled ? 'pending' : 'error',
-      error_message: documentError,
-    })
-    .eq('id', job.document_id);
-  if (documentErrorUpdate) {
-    console.error('[ai/ingestion-jobs] document status', documentErrorUpdate);
-  }
-
   await recordIngestionTrace(
     requestId,
     job.user_id,
