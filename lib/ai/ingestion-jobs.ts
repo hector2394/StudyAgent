@@ -99,7 +99,7 @@ export async function processNextIngestionJob(
       })
     : { error: null };
   const latencyMs = Date.now() - startedAt;
-  document?.end(result.ok ? 'ok' : 'error');
+  document?.end(result.ok && !completeError ? 'ok' : 'error');
 
   if (result.ok) {
     if (completeError) {

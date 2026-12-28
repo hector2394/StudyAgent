@@ -12,8 +12,13 @@ It exports a small set of spans after the response. It is off by default.
 | `studyagent.chat` | Request start through the final metadata write. Eligible after the ready-document lookup succeeds. |
 | ↳ `studyagent.generation` | Start of the streamed agent loop through its last step. Includes tool time. |
 | ↳ ↳ `studyagent.retrieval` | One allowed search, including page lookup or lexical fallback when used. Parallel calls can overlap. |
-| `studyagent.ingestion` | One claimed job through completion or retry handling. Each attempt has a fresh trace. |
-| ↳ `studyagent.document` | The worker's call to ingest the PDF, including parsing, embedding and writes. |
+| `studyagent.ingestion` | One processing attempt through completion or retry handling. Each attempt has a fresh trace. |
+| ↳ `studyagent.document` | PDF download, parsing, embedding and publication of the chunks. |
+
+A document span covers both preparation and publication. If the worker
+receives a publication error, both spans report an error even if the PDF
+parsed successfully. A lost acknowledgement can follow a commit. Check
+[the job state](ingestion.md#rollout-and-recovery) before retrying.
 
 A chat with no ready documents has no generation span. An idle worker
 emits nothing. Avoid adding child durations to their parents. They overlap.
