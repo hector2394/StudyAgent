@@ -26,6 +26,10 @@ as measurable experiments instead of being enabled because they sound useful.
   evaluation harness.
 - **Reproducible evaluation code.** TypeScript and Python/Ragas harnesses share
   a dataset contract and report retrieval, generation, and latency metrics.
+- **[Answer and citation checks](evals/answers/README.md).** On 256 HotpotQA
+  questions, reranking raised top-five coverage of both sources from 121 to
+  160. With numeric citations enforced, a local model gave the exact answer
+  and cited both sources in 36 cases before reranking and 37 after.
 - **Reusable tools.** The same five Zod-validated study tools power the web
   agent and a local stdio MCP server.
 - **Provider boundary.** Chat generation can use OpenAI or Gemini; embeddings
