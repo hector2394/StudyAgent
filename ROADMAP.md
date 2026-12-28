@@ -29,7 +29,7 @@ issues are the source of truth for scoped work.
 
 - **Implemented — Page-aware citations.** Owners can open a PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
-- **Planned — Adversarial evaluation:** measure prompt-injection attack success
+- **Implemented — Adversarial evaluation.** [Replay the PDF study](evals/adversarial/README.md)
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
 - **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
