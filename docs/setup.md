@@ -8,6 +8,9 @@ these versions. You also need Docker and Supabase CLI 2.108.0 or later.
 The [local mail configuration](https://supabase.com/changelog/supabase-cli-v3)
 uses `[local_smtp]`, which CLI 3 also supports.
 
+Start in a fresh local project. The reset command clears the local
+Supabase database. Preserve any data you need before running it.
+
 ```bash
 npm ci
 cp .env.example .env.local
@@ -103,22 +106,26 @@ For a public retrieval check, run `npm run test -- evals/__tests__/public.test.t
 after `npm ci`. The [benchmark guide](../evals/public/README.md) also explains
 how to reproduce the rankings in a disposable database without provider keys.
 
-For private evaluation, populate `evals/dataset.jsonl` with IDs and labels from
-your own Supabase instance before running the TypeScript harness.
+For private evaluation, keep the [JSONL cases](../evals/README.md#formato-del-dataset)
+outside the checkout. The default `evals/dataset.jsonl` is tracked by Git.
+Create a `studyagent-private` directory alongside the repository and save
+your `cases.jsonl` there. Use document IDs and labels from your own
+instance. These commands use configured providers and can incur charges.
 
 ```bash
-npm run eval
+npm run eval -- ../studyagent-private/cases.jsonl
 ```
 
-Keep local labels and results private. Reports can include questions, answers
-and text from uploaded documents.
-
-For the Python/Ragas harness, install Python and `uv`:
+For the Python/Ragas harness, install Python and `uv`. The path changes
+because this command runs from `evals-py/`.
 
 ```bash
 cd evals-py
 uv sync --frozen
-uv run pytest
-uv run python -m evals_py.runner
+uv run --frozen pytest
+uv run --frozen python -m evals_py.runner --dataset ../../studyagent-private/cases.jsonl
 ```
+
+Keep inputs and reports private. Reports can include questions, answers
+and text from uploaded documents.
 

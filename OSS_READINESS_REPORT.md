@@ -1,8 +1,13 @@
-# OSS readiness report
+# OSS readiness report for v0.1.0
 
-Status: v0.1.0 released on 2026-08-12. The readiness pull request was [#11](https://github.com/hectorjimenezpalomo/StudyAgent/pull/11), rebase-merged after green CI and CodeQL. No external review occurred.
+This snapshot describes the first release. For the current version, see
+the [public retrieval baseline](evals/public/README.md), [answer and
+citation results](evals/answers/README.md), [recorded walkthrough](docs/demo.md)
+and [deployment rehearsal](docs/stack.md).
 
-## Before and after
+StudyAgent v0.1.0 was released on 2026-08-12. The readiness pull request was [#11](https://github.com/hectorjimenezpalomo/StudyAgent/pull/11), rebase-merged after green CI and CodeQL. No external review occurred.
+
+## Before and after the first release
 
 The initial repository had working private-document RAG, green CI, and Private Vulnerability Reporting, but no detected license, release, description, topics, community files, issues, pull requests, public baseline, or protected `main`. This work adds MIT licensing, governance and security guidance, an OSS-focused landing page, reproducible setup, deterministic demo/E2E assets, dependency and CodeQL automation, ten real roadmap issues, and release materials.
 
@@ -10,7 +15,7 @@ No model, embedding dimension, database schema, migration, RLS policy, prompt, r
 
 ## Fixed rubric
 
-| Area | Weight | Current score |
+| Area | Weight | Score at release |
 |---|---:|---:|
 | Working product and architecture | 25 | 24 |
 | Reproducible setup and tests | 20 | 18 |
@@ -39,4 +44,4 @@ Do not apply to Codex for Open Source immediately at zero adoption signals. Reas
 - The annotated tag and published release are [v0.1.0](https://github.com/hectorjimenezpalomo/StudyAgent/releases/tag/v0.1.0).
 - The active [`Protect main` ruleset](https://github.com/hectorjimenezpalomo/StudyAgent/rules/20723054) requires pull requests, resolved conversations, zero approvals, `verify`, `python-evals`, both language-specific CodeQL checks, and rebase merges. It blocks deletion and non-fast-forward pushes and retains a permanent administrator bypass for the sole maintainer.
 
-The release exists but there is still no public deployment validation, public evaluation baseline, verified screenshot/GIF, user evidence, fork, or external contribution. No adoption or quality metric is inferred.
+At release, the project had no public deployment validation, published evaluation baseline, verified screenshots, user evidence, forks or external contributions. These release checks measured neither adoption nor answer quality.
