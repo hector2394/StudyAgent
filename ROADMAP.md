@@ -18,7 +18,7 @@ issues are the source of truth for scoped work.
 - **Implemented — Reproducible local checks:** exact setup documentation,
   dependency locks, a secret-safe doctor command, and a deterministic demo
   fixture.
-- **Planned — Public evaluation baseline:** publish a redistributable corpus and
+- **Implemented — Public evaluation.** [Replay HotpotQA](evals/public/README.md) for a
   repeatable vector baseline ([#5](https://github.com/hectorjimenezpalomo/StudyAgent/issues/5)).
 - **Planned — Demo media:** capture real, sanitized screenshots and a short
   walkthrough from the documented script ([#7](https://github.com/hectorjimenezpalomo/StudyAgent/issues/7)).
@@ -27,23 +27,24 @@ issues are the source of truth for scoped work.
 
 ## Next
 
-- **Planned — Page-aware citations:** securely open a private PDF at the cited
+- **Implemented — Page-aware citations.** Owners can open a PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
-- **Planned — Adversarial evaluation:** measure prompt-injection attack success
+- **Implemented — Adversarial evaluation.** [Replay the PDF study](evals/adversarial/README.md)
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
 - **Experimental — Query transforms.** [Compare direct, rewrite and HyDE](evals/query-study/README.md)
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
-- **Planned — Standard tracing:** add optional OpenTelemetry with a strict
+- **Experimental — Standard tracing.** [Opt in to OTLP export](docs/tracing.md) with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).
 - **Planned — International UI:** add English UI localization while retaining
   Spanish and unchanged prompt defaults ([#10](https://github.com/hectorjimenezpalomo/StudyAgent/issues/10)).
 
 ## Later
 
-- **Planned — Hierarchical summaries:** bound context, latency, and cost for
+- **Experimental — [Hierarchical summaries](evals/summaries/README.md):** opt into bounded batches for
   large documents ([#9](https://github.com/hectorjimenezpalomo/StudyAgent/issues/9)).
-- **Planned — Cross-platform MCP onboarding:** test macOS and Linux client setup
-  ([#8](https://github.com/hectorjimenezpalomo/StudyAgent/issues/8)).
+- **Implemented — [Local MCP setup](docs/mcp.md).** POSIX examples and a
+  Linux Inspector check ([#8](https://github.com/hector2394/StudyAgent/issues/8)).
+  A native macOS check is still open.
 - **Planned — Semantic response cache:** evaluate tenant-scoped cache quality,
   invalidation, privacy, and cost before adding schema.
 - **Planned — Multimodal ingestion:** ingest images or scanned notes through an
@@ -59,9 +60,9 @@ citations with page metadata, persistent conversations, feedback, rate limits,
 privacy-preserving traces, an allowlisted admin view, two eval harnesses, and a
 local MCP server.
 
-Experimental today: hybrid BM25 + RRF retrieval, LLM/Cohere reranking, and
-Gemini chat generation. These options exist for comparison; the project does
-not claim they improve quality without corpus-specific results.
+Hybrid retrieval combines PostgreSQL full-text and vector ranks with RRF.
+It remains experimental, as do LLM/Cohere reranking and Gemini chat
+generation. The public experiment uses a separate local cross-encoder.
 
 Operational validation still belongs to each deployer: apply all migrations,
 configure `CRON_SECRET`, verify the scheduled worker, and exercise the private

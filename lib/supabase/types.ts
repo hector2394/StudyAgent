@@ -425,6 +425,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_ingestion_attempt: {
+        Args: {
+          p_worker_id: string
+        }
+        Returns: {
+          attempts: number
+          document_id: string
+          id: string
+          max_attempts: number
+          terminal: boolean
+          user_id: string
+        }[]
+      }
       claim_ingestion_job: {
         Args: {
           p_worker_id: string
@@ -488,6 +501,29 @@ export type Database = {
           page_number: number | null
           rrf_score: number
           similarity: number
+        }[]
+      }
+      publish_ingestion_attempt: {
+        Args: {
+          p_attempt: number
+          p_chunks: Json
+          p_job_id: string
+          p_page_count?: number
+          p_worker_id: string
+        }
+        Returns: undefined
+      }
+      retry_ingestion_attempt: {
+        Args: {
+          p_attempt: number
+          p_error: string
+          p_job_id: string
+          p_retry_delay_seconds: number
+          p_worker_id: string
+        }
+        Returns: {
+          attempts: number
+          retry_scheduled: boolean
         }[]
       }
       retry_ingestion_job: {
