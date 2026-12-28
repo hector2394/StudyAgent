@@ -2,18 +2,32 @@
 
 ## Five-minute local path
 
-Prerequisites: Node.js 20+, Docker, and the Supabase CLI.
+Use Node.js 20.19 or later on the 20.x line, 22.13 or later on the 22.x
+line, or Node.js 24 and above. The locked development tools require
+these versions. You also need Docker and Supabase CLI 2.108.0 or later.
+The [local mail configuration](https://supabase.com/changelog/supabase-cli-v3)
+uses `[local_smtp]`, which CLI 3 also supports.
 
 ```bash
 npm ci
-copy .env.example .env.local
+cp .env.example .env.local
 supabase start
 supabase db reset
+```
+
+In PowerShell, use `Copy-Item .env.example .env.local` for the copy step.
+Fill in the API URL and keys from `supabase status`, set `OPENAI_API_KEY` and
+replace `CRON_SECRET` with a long random value. Leave `MCP_USER_ID` alone
+unless you plan to run the MCP server.
+
+```bash
 npm run doctor
 npm run dev
 ```
 
-On macOS or Linux, use `cp .env.example .env.local`. Copy the local API URL, anon key, and service-role key printed by `supabase status` into `.env.local`, add an OpenAI API key, and replace `CRON_SECRET` with a long random value. Open `http://localhost:3000`, create a local account, and upload a PDF.
+The doctor checks for local tools and missing or placeholder values. It cannot
+verify that a key works. Open `http://localhost:3000`, create a local account,
+and upload a PDF.
 
 ## Full setup
 
@@ -27,17 +41,30 @@ Keep service-role and provider keys server-only. Never expose them through `NEXT
 
 `supabase start` launches the local stack. `supabase db reset` applies every committed migration, including RLS and the private `documents` bucket. Use local email/password authentication through the app. Inspect service URLs and development keys with `supabase status`.
 
-Uploaded documents enter a durable queue. In development, process one job with:
+### Process a local upload
+
+The app reads `.env.local` but your shell does not. Run this from the project
+root in a second terminal (Bash or PowerShell). Node reads the worker secret
+directly so it stays out of the command history.
 
 ```bash
-curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/internal/ingest
+node --env-file=.env.local --input-type=module -e "
+  const secret = process.env.CRON_SECRET ?? ''
+  if (/^[\x21-\x7e]+$/.test(secret) === false)
+    throw Error('Set CRON_SECRET to a printable token without spaces')
+  const response = await fetch('http://127.0.0.1:3000/api/internal/ingest', {
+    method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + secret }
+  })
+  if (response.ok === false) throw Error('Worker returned HTTP ' + response.status)
+  const job = await response.json()
+  console.log(job.processed ? job.status : 'No eligible jobs')
+"
 ```
 
-PowerShell equivalent:
-
-```powershell
-Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:CRON_SECRET" } http://localhost:3000/api/internal/ingest
-```
+One call takes the next eligible job, which can be an earlier upload. Check
+your PDF on the Documents page. If it is still pending, run the command again
+when the next job is eligible. A `retrying` or `failed` result means the
+request reached the worker but ingestion did not complete.
 
 ### Verification
 
