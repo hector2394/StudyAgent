@@ -15,7 +15,7 @@ CRON_SECRET=local-worker
 MCP_USER_ID=00000000-0000-4000-8000-000000000000
 `;
 
-function runDoctor(settings: string, ...args: string[]) {
+function runDoctor(settings: string, args: string[] = [], nodeVersion?: string) {
   const cwd = mkdtempSync(join(tmpdir(), 'studyagent-doctor-'));
   try {
     // Every required probe accepts --version. Keep the host's PATH out of these tests.
@@ -28,7 +28,13 @@ function runDoctor(settings: string, ...args: string[]) {
       }
     }
     writeFileSync(join(cwd, '.env.local'), settings);
-    const run = spawnSync(process.execPath, [resolve('scripts/doctor.mjs'), ...args], {
+    const command = [resolve('scripts/doctor.mjs'), ...args];
+    if (nodeVersion) {
+      writeFileSync(join(cwd, 'version.mjs'),
+        `Object.defineProperty(process.versions, 'node', { value: ${JSON.stringify(nodeVersion)} });`);
+      command.unshift('--import', './version.mjs');
+    }
+    const run = spawnSync(process.execPath, command, {
       cwd,
       env: { ...process.env, PATH: cwd },
       encoding: 'utf8',
@@ -52,6 +58,15 @@ test('recognizes npm and a configured app with the example MCP placeholder', () 
   expect(stdout).not.toMatch(/^ERROR +(NEXT_PUBLIC_|SUPABASE_|OPENAI_|CRON_)/m);
 });
 
+test.each([
+  ['20.9.0', false], ['20.18.3', false], ['20.19.0', true], ['21.7.3', false],
+  ['22.12.0', false], ['22.13.0', true], ['23.11.0', false], ['24.0.0', true],
+] as const)('checks Node %s against the development tools', (version, supported) => {
+  const { stdout, status } = runDoctor(configured, [], version);
+  expect(stdout).toContain(`Node.js: v${version} `);
+  expect(status, stdout).toBe(supported ? 0 : 1);
+});
+
 test('rejects the example secrets without rejecting the local app URL', () => {
   const { stdout, status } = runDoctor(example);
   expect(status).toBe(1);
@@ -66,7 +81,7 @@ test('checks selected providers and MCP even with quoted settings', () => {
 RERANK_PROVIDER=\`cohere\` # optional
 GOOGLE_GENERATIVE_AI_API_KEY="" # pending
 COHERE_API_KEY='your-key' # pending`,
-    '--mcp'
+    ['--mcp']
   );
   expect(status).toBe(1);
   expect(stdout).toContain('MCP_USER_ID: required for MCP');
