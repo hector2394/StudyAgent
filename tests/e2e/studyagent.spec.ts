@@ -53,12 +53,17 @@ test('login, upload PDF, ask, and reload persisted chat', async ({ page }) => {
     const question = 'Cuales son los tres pasos del metodo Aurora?';
     await page.getByPlaceholder('Preguntale a tus apuntes...').fill(question);
     await page.getByRole('button', { name: 'Enviar' }).click();
-    await expect(page.getByText(/recuper|explic|verific/i)).toBeVisible({ timeout: 60_000 });
-
-    const url = page.url();
-    expect(url).toContain('conversation_id=');
+    const answer = page.getByRole('article', { name: 'Respuesta de StudyAgent' });
+    const source = page.getByRole('link', { name: /studyagent-demo\.pdf.*página 1/ }).first();
+    const href = `/api/documents/${documentId}#page=1`;
+    await expect(answer).toContainText(/recuper|explic|verific/i, { timeout: 60_000 });
+    await expect(source).toHaveAttribute('href', href);
+    await expect(page.getByRole('button', { name: 'Enviar' })).toBeVisible();
+    await expect(page).toHaveURL(/conversation_id=/);
     await page.reload();
-    await expect(page.getByText(question)).toBeVisible();
+    await expect(page.getByRole('article', { name: 'Tu mensaje' })).toHaveText(question);
+    await expect(answer).toContainText(/recuper|explic|verific/i);
+    await expect(source).toHaveAttribute('href', href);
   } finally {
     if (documentId) {
       const cleanupResponse = await page.request.delete(`/api/documents/${documentId}`);

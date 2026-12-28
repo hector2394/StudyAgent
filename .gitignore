@@ -13,7 +13,9 @@ playwright-report
 test-results
 .turbo
 .vercel
+evals/results/summaries/
 *.tsbuildinfo
+evals/results/adversarial/
 evals/results/*.json
 evals/results/public/
 evals/results/public.jsonl

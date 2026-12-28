@@ -85,6 +85,17 @@ export const AI_CONFIG = {
     ),
   },
 
+  summary: {
+    hierarchical: process.env.SUMMARY_HIERARCHICAL === '1',
+    maxRows: 96,
+    directBytes: 64 * 1024,
+    batchBytes: 16 * 1024,
+    maxBatches: 6,
+    noteBytes: 2 * 1024,
+    noteTokens: 384,
+    timeoutMs: 40_000,
+  },
+
   observability: {
     // Set current provider rates through env vars. Zero means cost is tracked
     // as unavailable instead of guessing from a stale hardcoded price.

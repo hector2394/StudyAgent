@@ -11,6 +11,10 @@ romper otros. Este harness mide cada cambio contra un dataset etiquetado.
 
 ## Qué mide
 
+Para evaluar instrucciones dentro de un PDF, usa el [experimento de
+documentos manipulados](adversarial/README.md). Fija las páginas recuperadas
+y mide la siguiente decisión del agente sin ejecutar herramientas.
+
 Por cada caso del dataset, ejecuta el pipeline RAG core
 (`embed → match_chunks → generateText`) y reporta:
 
