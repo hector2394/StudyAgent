@@ -66,6 +66,8 @@ export interface RetrieveOptions {
    * - instancia: usa ese reranker.
    */
   reranker?: Reranker | null;
+  // Evaluation must not score a fallback ranking under the selected provider.
+  requireCompleteRerank?: boolean;
 }
 
 function serializeEmbedding(embedding: number[]): string {
@@ -162,6 +164,7 @@ export async function retrieve(
       query: opts.query,
       documents: chunks.map((c) => ({ id: c.id, content: c.content })),
       topK: opts.topK,
+      ...(opts.requireCompleteRerank && { requireComplete: true }),
     });
     const byId = new Map(chunks.map((c) => [c.id, c]));
     const ordered: ChunkResult[] = [];
@@ -169,8 +172,12 @@ export async function retrieve(
       const chunk = byId.get(r.id);
       if (chunk) ordered.push(chunk);
     }
+    if (opts.requireCompleteRerank && new Set(ordered.map(c => c.id)).size !== Math.min(chunks.length, opts.topK)) {
+      throw new Error('Invalid document IDs');
+    }
     return ordered;
   } catch (err) {
+    if (opts.requireCompleteRerank) throw new Error('Reranking failed');
     console.error('[ai/retrieval] reranker fallback', err);
     return chunks.slice(0, opts.topK);
   }

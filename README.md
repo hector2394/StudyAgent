@@ -121,7 +121,9 @@ The repository includes an original, fictional PDF and a timed script in
 ## RAG evaluation
 
 The TypeScript harness in [`evals/`](evals/README.md) measures recall@k, MRR,
-hit rate, LLM-judged faithfulness/relevancy, and latency. The Python harness in
+hit rate, LLM-judged faithfulness/relevancy, and latency. A
+[manual GitHub Actions run](docs/eval-workflow.md) checks that every case
+completed and publishes aggregate metrics. The Python harness in
 [`evals-py/`](evals-py/README.md) shares the retrieval and report contract and
 adds Ragas metrics.
 

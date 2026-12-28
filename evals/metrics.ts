@@ -1,3 +1,5 @@
+import type { AggregateMetrics, CaseResult, RetrievalMetrics } from './types';
+
 /**
  * Métricas de retrieval puras, sin side effects.
  *
@@ -72,4 +74,41 @@ export function percentile(values: readonly number[], p: number): number {
   const sorted = [...values].sort((a, b) => a - b);
   const index = Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length));
   return sorted[index];
+}
+
+export function retrievalMetrics(retrievedIds: string[], labels: string[]): RetrievalMetrics {
+  return {
+    recall_at_5: recallAtK(retrievedIds, labels, 5),
+    recall_at_8: recallAtK(retrievedIds, labels, 8),
+    mrr: meanReciprocalRank(retrievedIds, labels),
+    hit_rate_at_5: hitRateAtK(retrievedIds, labels, 5),
+    hit_rate_at_8: hitRateAtK(retrievedIds, labels, 8),
+    retrieved_chunk_ids: retrievedIds,
+  };
+}
+
+export function aggregate(cases: CaseResult[]): AggregateMetrics {
+  const totals = cases.map((c) => c.latency.total_ms);
+  const successfulCases = cases.filter((c) => !c.error);
+  const labeledCases = successfulCases.filter((c) => c.has_ground_truth);
+
+  return {
+    n_cases: cases.length,
+    n_with_ground_truth: labeledCases.length,
+    retrieval: {
+      avg_recall_at_5: average(labeledCases.map((c) => c.retrieval.recall_at_5)),
+      avg_recall_at_8: average(labeledCases.map((c) => c.retrieval.recall_at_8)),
+      avg_mrr: average(labeledCases.map((c) => c.retrieval.mrr)),
+      avg_hit_rate_at_5: average(labeledCases.map((c) => c.retrieval.hit_rate_at_5)),
+      avg_hit_rate_at_8: average(labeledCases.map((c) => c.retrieval.hit_rate_at_8)),
+    },
+    generation: {
+      avg_faithfulness: average(successfulCases.map((c) => c.generation.faithfulness)),
+      avg_answer_relevancy: average(successfulCases.map((c) => c.generation.answer_relevancy)),
+    },
+    latency: {
+      avg_total_ms: average(totals),
+      p95_total_ms: percentile(totals, 95),
+    },
+  };
 }

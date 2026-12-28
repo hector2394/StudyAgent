@@ -1,6 +1,6 @@
 name: RAG eval
 
-# Corre el harness de evals (npm run eval) contra la Supabase real. Es manual
+# Corre el harness de evals contra la Supabase real. Es manual
 # (workflow_dispatch) porque consume tokens de OpenAI y depende de datos privados
 # ingestados en tu instancia.
 #
@@ -9,6 +9,7 @@ name: RAG eval
 #   NEXT_PUBLIC_SUPABASE_URL
 #   SUPABASE_SERVICE_ROLE_KEY
 #   GOOGLE_GENERATIVE_AI_API_KEY   (opcional; solo si eliges provider=google)
+#   EVAL_DATASET_BASE64            (JSONL privado en Base64, ver docs/eval-workflow.md)
 #   COHERE_API_KEY                 (opcional; solo si eliges rerank=cohere)
 
 on:
@@ -41,49 +42,32 @@ jobs:
   eval:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
-      COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
-      AI_PROVIDER: ${{ inputs.provider || 'openai' }}
-      RAG_RETRIEVAL_MODE: ${{ inputs.retrieval_mode || 'vector' }}
-      RERANK_PROVIDER: ${{ inputs.rerank_provider || 'none' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
           cache: npm
       - run: npm ci
 
-      # npm run eval usa --env-file=.env.local; lo materializamos desde el env
-      # (que viene de secrets) para no cambiar el script.
-      - name: Write .env.local from secrets
-        run: |
-          {
-            echo "OPENAI_API_KEY=${OPENAI_API_KEY}"
-            echo "NEXT_PUBLIC_SUPABASE_URL=${NEXT_PUBLIC_SUPABASE_URL}"
-            echo "SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}"
-            echo "GOOGLE_GENERATIVE_AI_API_KEY=${GOOGLE_GENERATIVE_AI_API_KEY}"
-            echo "COHERE_API_KEY=${COHERE_API_KEY}"
-            echo "AI_PROVIDER=${AI_PROVIDER}"
-            echo "RAG_RETRIEVAL_MODE=${RAG_RETRIEVAL_MODE}"
-            echo "RERANK_PROVIDER=${RERANK_PROVIDER}"
-          } > .env.local
+      - name: Evaluate private cases and summarize completed results
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+          AI_PROVIDER: ${{ inputs.provider || 'openai' }}
+          RAG_RETRIEVAL_MODE: ${{ inputs.retrieval_mode || 'vector' }}
+          RERANK_PROVIDER: ${{ inputs.rerank_provider || 'none' }}
+          EVAL_DATASET_BASE64: ${{ secrets.EVAL_DATASET_BASE64 }}
+        run: node --import tsx .github/scripts/run-eval.mjs >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run eval
-        run: npm run eval
-
-      - name: Publish aggregate to job summary
-        if: always()
-        run: node .github/scripts/eval-summary.mjs >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload results JSON
-        if: always()
+      - name: Upload aggregate metrics
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: eval-results
-          path: evals/results/*.json
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/studyagent-eval.json
+          if-no-files-found: error
