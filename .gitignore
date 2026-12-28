@@ -21,3 +21,6 @@ evals-py/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Keep generated questions and hypothetical passages local.
+evals/results/query-study/

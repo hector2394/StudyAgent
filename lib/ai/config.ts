@@ -3,6 +3,10 @@
  * configurable vive aquí. NO hardcodear estos valores en otros sitios.
  */
 
+import { z } from 'zod';
+
+export const queryTransformSchema = z.enum(['none', 'rewrite', 'hyde']);
+
 function parseRetrievalMode(value: string | undefined): 'vector' | 'hybrid' {
   if (value === 'hybrid' || value === 'vector') return value;
   return 'vector';
@@ -75,6 +79,12 @@ export const AI_CONFIG = {
     maxTokensPerResponse: 2000,
   },
 
+  evaluation: {
+    queryTransform: queryTransformSchema.catch('none').parse(process.env.EVAL_QUERY_TRANSFORM),
+    transformMaxTokens: 128,
+    transformTimeoutMs: 45_000,
+  },
+
   limits: {
     maxUploadBytes: parsePositiveInteger(process.env.MAX_UPLOAD_BYTES, 26214400),
     maxQuizQuestions: 20,
@@ -102,3 +112,4 @@ export const AI_CONFIG = {
 export type AiProvider = 'openai' | 'google';
 export type RetrievalMode = 'vector' | 'hybrid';
 export type RerankProvider = 'none' | 'llm' | 'cohere';
+export type QueryTransform = z.infer<typeof queryTransformSchema>;
