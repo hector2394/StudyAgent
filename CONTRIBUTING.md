@@ -18,6 +18,12 @@ Use Node.js 20.19 or later on the 20.x line, or 22.13 or later on the
 22.x line. The linter and test runner have stricter requirements than
 the Next.js server. CI runs on Node 20.
 
+`npm run eval` and `npm run mcp` enable Node's built-in WebSocket
+constructor. Supabase checks for it at startup, even for HTTP requests.
+If you launch either entry point directly on Node 20, pass
+[`--experimental-websocket`](https://nodejs.org/download/docs/latest-v20.x/api/cli.html#--experimental-websocket)
+before `--import tsx`.
+
 Follow [`docs/setup.md`](docs/setup.md). The short version is:
 
 ```bash

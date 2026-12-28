@@ -23,11 +23,18 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 | nombre | firma | uso |
 |---|---|---|
 | `match_chunks` | `(query_embedding vector(1536), match_threshold float, match_count int, p_user_id uuid, p_document_ids uuid[])` | Búsqueda vectorial filtrada por usuario. `security invoker`, respeta RLS |
-| `match_chunks_hybrid` | `(query_text text, query_embedding vector(1536), match_count int, candidate_multiplier int, rrf_k int, p_user_id uuid, p_document_ids uuid[])` | Búsqueda híbrida pgvector + BM25 (`tsvector` con config `simple`) fusionada server-side con Reciprocal Rank Fusion. `security invoker`. Requiere migración 004 |
+| `match_chunks_hybrid` | `(query_text text, query_embedding vector(1536), match_count int, candidate_multiplier int, rrf_k int, p_user_id uuid, p_document_ids uuid[])` | Combina pgvector y búsqueda de texto (`ts_rank_cd` con configuración `simple`) con Reciprocal Rank Fusion. `security invoker`. Requiere migración 004 |
 | `consume_chat_rate_limit` | `(p_limit int, p_window_seconds int)` | Consume una cuota fija para `auth.uid()` y devuelve `{ allowed, retry_after_seconds }` |
 | `claim_ingestion_job` | `(p_worker_id text)` | Reclama un job elegible con `FOR UPDATE SKIP LOCKED`. Solo `service_role` |
 | `complete_ingestion_job` | `(p_job_id uuid)` | Marca una ingesta completada. Solo `service_role` |
 | `retry_ingestion_job` | `(p_job_id uuid, p_error text, p_retry_delay_seconds int)` | Programa retry exponencial o estado `failed`. Solo `service_role` |
+| `claim_ingestion_attempt` | `(p_worker_id text)` | Reclama un intento o cierra un job que agotó su presupuesto tras expirar. Solo `service_role` |
+| `publish_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_chunks jsonb, p_page_count int)` | Sustituye los fragmentos y completa el documento y el job en una transacción. Solo `service_role` |
+| `retry_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_error text, p_retry_delay_seconds int)` | Reprograma o termina el intento vigente y actualiza el documento. Solo `service_role` |
+
+El worker usa las tres funciones `*_ingestion_attempt` de la migración 007.
+Las funciones `*_ingestion_job` se conservan para compatibilidad. Ver
+[despliegue y recuperación de ingestas](docs/ingestion.md).
 
 ## Rutas API
 
@@ -35,6 +42,7 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 |---|---|---|---|
 | POST | `/api/upload` | `multipart/form-data` con `file` | `{ document_id }` |
 | GET | `/api/documents` | — | `{ documents: Document[] }` |
+| GET | `/api/documents/[id]` | Sesión del propietario | PDF privado en línea, sin caché. El navegador interpreta `#page=N` |
 | DELETE | `/api/documents/[id]` | — | `{ ok: true }` |
 | GET | `/api/documents/[id]/status` | — | `{ status, error_message? }` |
 | POST | `/api/chat` | `{ messages, document_ids?, conversation_id? }` | Data stream del AI SDK, cabecera `x-conversation-id` |
@@ -51,7 +59,7 @@ Definidas en `lib/ai/tools.ts` y compuestas con `createAgentTools(context)`.
 |---|---|---|
 | `search_documents` | `query`, `document_ids?`, `top_k?` | Si la query menciona una página explícita (`pagina 1`, `page 1`), carga chunks por `page_number`; si no, embedea la query, llama `match_chunks` y devuelve chunks ordenados con `{document_title, page_number, chunk_id}` como fuentes. Si el retrieval vectorial queda vacío, usa un fallback léxico genérico (tokens de la query sin stopwords, sin diccionario de dominio) acotado a los documentos permitidos |
 | `generate_quiz` | `topic`, `num_questions`, `document_ids?` | RAG + `generateObject` con schema de `QuizQuestion[]` y fuentes recuperadas |
-| `generate_summary` | `document_id`, `length` | Carga todos los chunks del doc, resumen con `generateText` y fuente del documento |
+| `generate_summary` | `document_id`, `length` | Verifica que la lectura esté completa. Una llamada por defecto o notas por lotes y síntesis final con las páginas de origen. |
 | `generate_flashcards` | `topic`, `num_cards`, `document_ids?` | RAG + `generateObject` con schema de `Flashcard[]` y fuentes recuperadas |
 | `explain_concept` | `concept`, `level`, `document_ids?` | RAG + `generateText` con prompt ajustado al nivel y fuentes recuperadas |
 
@@ -102,10 +110,13 @@ Bucket `documents`, privado, límite 25 MB, mime permitido `application/pdf`. Pa
 - `rag`: `chunkSizeTokens=700`, `chunkOverlapTokens=100`, `matchThreshold=0.5`, `matchCount=8`, `retrievalMode` ('vector' por defecto, override via `RAG_RETRIEVAL_MODE`), `hybridRRFConstant=60`, `hybridCandidateMultiplier=4`, `rerankProvider` ('none' por defecto, override via `RERANK_PROVIDER`), `rerankCandidatePoolMultiplier=3`, `rerankLlmModel` (override via `RERANK_LLM_MODEL`)
 - `agent`: `maxSteps=5`, `maxTokensPerResponse=2000`
 - `limits`: `maxUploadBytes`, `maxQuizQuestions=20`, `maxFlashcards=30`
+- `summary`: hasta 96 fragmentos y 40 s por ejecución. El modo directo admite 64 KiB de texto. Con `SUMMARY_HIERARCHICAL=1`, [hasta seis lotes de 16 KiB](evals/summaries/README.md) y una síntesis. Los límites miden bytes UTF-8 del contenido, no tokens del proveedor.
 
 ## Evaluación
 
-Harness offline en `evals/`. Mide el pipeline RAG core (`embed → match_chunks → generateText`) contra un dataset etiquetado y reporta retrieval (recall@k, MRR, hit_rate@k), generation (faithfulness, answer_relevancy via LLM-as-judge) y latencia.
+La [evaluación pública](evals/public/README.md) ejecuta las migraciones 001, 002 y 004 en un contenedor desechable de pgvector. Evalúa la recuperación de párrafos con modelos locales y comparte los rankings con ambos evaluadores. No requiere datos de la aplicación.
+
+El evaluador privado en `evals/` mide el pipeline RAG (`embed → retrieval → generateText`) contra un conjunto etiquetado y reporta recuperación (recall@k, MRR, hit_rate@k), generación (faithfulness, answer_relevancy con un modelo como juez) y latencia.
 
 | archivo | rol |
 |---|---|
@@ -134,7 +145,7 @@ components/
 lib/
   supabase/      client.ts, server.ts, admin.ts, types.ts (generado)
   ai/            chunker, embeddings, ingest, ingestion-jobs, tools, retrieval, rerank, prompts, provider, config
-  observability/  traces de metadatos operativos
+    observability/  traces de metadatos operativos y exportación OTLP opcional (docs/tracing.md)
   chat/          persistence (conversations + messages)
 evals/           harness offline (npm run eval)
 mcp-server/      servidor MCP stdio sobre las tools del agente (npm run mcp)

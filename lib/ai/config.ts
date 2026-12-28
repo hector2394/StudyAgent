@@ -46,7 +46,7 @@ export const AI_CONFIG = {
     chunkOverlapTokens: 100,
     matchThreshold: 0.5,
     matchCount: 8,
-    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + BM25
+    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + ts_rank_cd
     // fusionados con RRF en `match_chunks_hybrid`. Hybrid requiere haber
     // aplicado la migración 004; mantenemos 'vector' como default para que
     // un despliegue sin la migración no rompa.
@@ -83,6 +83,17 @@ export const AI_CONFIG = {
       process.env.CHAT_REQUESTS_PER_MINUTE,
       20
     ),
+  },
+
+  summary: {
+    hierarchical: process.env.SUMMARY_HIERARCHICAL === '1',
+    maxRows: 96,
+    directBytes: 64 * 1024,
+    batchBytes: 16 * 1024,
+    maxBatches: 6,
+    noteBytes: 2 * 1024,
+    noteTokens: 384,
+    timeoutMs: 40_000,
   },
 
   observability: {
