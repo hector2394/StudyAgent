@@ -28,6 +28,13 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 | `claim_ingestion_job` | `(p_worker_id text)` | Reclama un job elegible con `FOR UPDATE SKIP LOCKED`. Solo `service_role` |
 | `complete_ingestion_job` | `(p_job_id uuid)` | Marca una ingesta completada. Solo `service_role` |
 | `retry_ingestion_job` | `(p_job_id uuid, p_error text, p_retry_delay_seconds int)` | Programa retry exponencial o estado `failed`. Solo `service_role` |
+| `claim_ingestion_attempt` | `(p_worker_id text)` | Reclama un intento o cierra un job que agotó su presupuesto tras expirar. Solo `service_role` |
+| `publish_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_chunks jsonb, p_page_count int)` | Sustituye los fragmentos y completa el documento y el job en una transacción. Solo `service_role` |
+| `retry_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_error text, p_retry_delay_seconds int)` | Reprograma o termina el intento vigente y actualiza el documento. Solo `service_role` |
+
+El worker usa las tres funciones `*_ingestion_attempt` de la migración 007.
+Las funciones `*_ingestion_job` se conservan para compatibilidad. Ver
+[despliegue y recuperación de ingestas](docs/ingestion.md).
 
 ## Rutas API
 
