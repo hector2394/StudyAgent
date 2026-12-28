@@ -40,7 +40,7 @@ issues are the source of truth for scoped work.
 
 ## Later
 
-- **Planned — Hierarchical summaries:** bound context, latency, and cost for
+- **Experimental — [Hierarchical summaries](evals/summaries/README.md):** opt into bounded batches for
   large documents ([#9](https://github.com/hectorjimenezpalomo/StudyAgent/issues/9)).
 - **Planned — Cross-platform MCP onboarding:** test macOS and Linux client setup
   ([#8](https://github.com/hectorjimenezpalomo/StudyAgent/issues/8)).

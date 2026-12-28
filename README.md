@@ -175,6 +175,11 @@ a populated private dataset and GitHub secrets.
 
 ## Known limitations
 
+These limits apply with the default settings. For longer documents, see
+[summary budgets and the controlled comparison](evals/summaries/README.md)
+before enabling `SUMMARY_HIERARCHICAL=1`. It can make up to seven model
+calls per summary.
+
 - The current application UI is Spanish-only.
 - Scanned PDFs are not OCR'd.
 - Citations do not yet open an embedded PDF at the cited page.
