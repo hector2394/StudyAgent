@@ -31,7 +31,7 @@ issues are the source of truth for scoped work.
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
 - **Implemented — Adversarial evaluation.** [Replay the PDF study](evals/adversarial/README.md)
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
-- **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
+- **Experimental — Query transforms.** [Compare direct, rewrite and HyDE](evals/query-study/README.md)
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
 - **Experimental — Standard tracing.** [Opt in to OTLP export](docs/tracing.md) with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).

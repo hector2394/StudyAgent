@@ -168,6 +168,13 @@ hit rate, LLM-judged faithfulness/relevancy, and latency. The Python harness in
 [`evals-py/`](evals-py/README.md) shares the retrieval and report contract and
 adds Ragas metrics.
 
+Start with `EVAL_QUERY_TRANSFORM=none` for direct search. In a separate
+[local study](evals/query-study/README.md) on 256 HotpotQA questions,
+both supporting paragraphs reached the top five after reranking for 160
+original queries, 162 rewrites and 157 hypothetical passages. The paired
+intervals for both changes include zero. The study also tests combining
+two searches on another 256 questions.
+
 ```bash
 npm run eval
 npm run eval:compare
