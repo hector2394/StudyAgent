@@ -31,6 +31,13 @@ as measurable experiments instead of being enabled because they sound useful.
 - **Provider boundary.** Chat generation can use OpenAI or Gemini; embeddings
   remain on the fixed 1536-dimensional OpenAI model.
 
+**Does citing the right page mean the answer is right?** In a
+[local study of 384 chats](evals/agent/README.md), a model followed
+both versions of a changed assignment in 30 of 32 cases after search.
+When the assignment disappeared, it gave a number in 29 of 32 cases.
+The [keyword check](evals/agent/README.md#why-the-page-orders-matched)
+explains why vector and hybrid search returned identical page orders.
+
 ## Features
 
 | Capability | Status | Notes |
