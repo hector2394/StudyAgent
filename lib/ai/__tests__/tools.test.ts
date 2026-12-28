@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { generateObject, generateText } from 'ai';
 import { embedQuery } from '../embeddings';
+import { buildSummaryPrompt } from '../prompts';
+import { AI_CONFIG } from '../config';
 import { createAgentTools, __toolsTestUtils, type AgentToolContext } from '../tools';
 import type { ChunkResult } from '@/types';
 
@@ -37,6 +39,7 @@ function runTool<TArgs>(execute: unknown, args: TArgs) {
 function createContext(options: {
   allowedDocumentIds?: string[];
   chunks?: ChunkResult[];
+  count?: number | null;
   documentChunks?: Array<{
     id: string;
     document_id: string;
@@ -61,7 +64,11 @@ function createContext(options: {
     error: options.rpcError ?? null,
   }));
 
+  const count: { count?: number | null } = {
+    count: options.count === undefined ? options.documentChunks?.length ?? 2 : options.count,
+  };
   const order = vi.fn(async () => ({
+    ...count,
     data: options.documentChunks ?? [
       {
         id: '55555555-5555-4555-8555-555555555555',
@@ -81,7 +88,9 @@ function createContext(options: {
     error: options.chunksError ?? null,
   }));
 
-  const documentEq = vi.fn(() => ({ order }));
+  const abortSignal = vi.fn<(signal: AbortSignal) => { order: typeof order }>(() => ({ order }));
+  const limit = vi.fn(() => ({ abortSignal }));
+  const documentEq = vi.fn(() => ({ order, limit }));
   const pageEq = vi.fn(() => ({ order }));
   const inFilter = vi.fn(() => ({ eq: pageEq }));
   const select = vi.fn(() => ({ eq: documentEq, in: inFilter }));
@@ -102,7 +111,7 @@ function createContext(options: {
     },
   };
 
-  return { context, rpc, from, select, documentEq, inFilter, pageEq, order };
+  return { context, rpc, from, select, documentEq, inFilter, pageEq, order, limit, abortSignal };
 }
 
 describe('agent tools', () => {
@@ -123,6 +132,7 @@ describe('agent tools', () => {
     } as unknown as Awaited<ReturnType<typeof generateObject>>);
     vi.mocked(generateText).mockResolvedValue({
       text: 'Texto generado',
+      finishReason: 'stop',
     } as Awaited<ReturnType<typeof generateText>>);
   });
 
@@ -153,6 +163,67 @@ describe('agent tools', () => {
       p_document_ids: [DOCUMENT_ID],
     });
     expect(result.chunks).toHaveLength(1);
+  });
+
+  it('ends a failed search span without passing the question or error to the tracer', async () => {
+    const { context } = createContext({ rpcError: { message: 'test failure' } });
+    const end = vi.fn();
+    const startRetrieval = vi.fn(() => ({ end }));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments({ ...context, startRetrieval }, {
+        query: 'private-test-question',
+      });
+      expect(result.chunks).toHaveLength(0);
+      expect(startRetrieval.mock.calls).toEqual([[]]);
+      expect(end.mock.calls).toEqual([['error']]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it.each([
+    ['pagina 2', true, 'error'],
+    ['pagina 2', false, 'ok'],
+    ['tema', true, 'error'],
+    ['tema', false, 'ok'],
+  ] as const)('reports read failures separately from empty results (%s, failed=%s)', async (query, failed, status) => {
+    const { context } = createContext({
+      chunks: [],
+      documentChunks: [],
+      chunksError: failed ? { message: 'read failed' } : null,
+    });
+    const end = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments(
+        { ...context, startRetrieval: () => ({ end }) }, { query }
+      );
+      expect(result.chunks).toHaveLength(0);
+      expect(result).not.toHaveProperty('failed');
+      expect(end.mock.calls).toEqual([[status]]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('keeps lexical results from the remaining documents if one read fails', async () => {
+    const { context, order } = createContext({
+      allowedDocumentIds: [OTHER_DOCUMENT_ID, DOCUMENT_ID],
+      chunks: [],
+    });
+    order.mockResolvedValueOnce({ data: [], error: { message: 'read failed' } });
+    const end = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments(
+        { ...context, startRetrieval: () => ({ end }) }, { query: 'segunda' }
+      );
+      expect(result.sources).toMatchObject([{ document_id: DOCUMENT_ID }]);
+      expect(end.mock.calls).toEqual([['error']]);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('search_documents no llama OpenAI si el filtro deja cero documentos', async () => {
@@ -332,19 +403,129 @@ describe('agent tools', () => {
     });
   });
 
-  it('generate_summary carga chunks ordenados por chunk_index', async () => {
-    const { context, order } = createContext();
-    const tools = createAgentTools(context);
-
-    await runTool(tools.generate_summary.execute, {
+  it('refuses to summarize a row-limited response as the complete document', async () => {
+    const { context } = createContext({ count: 3 });
+    const result = await runTool(createAgentTools(context).generate_summary.execute, {
       document_id: DOCUMENT_ID,
       length: 'short',
     });
 
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result).toEqual({ summary: '', sources: [], message: expect.any(String) });
+  });
+
+  it('rejects a document above the source budget before generation', async () => {
+    const { context } = createContext({
+      documentChunks: Array.from({ length: 48 }, (_, index) => ({
+        id: crypto.randomUUID(),
+        document_id: DOCUMENT_ID,
+        content: 'Luz y sombra. '.repeat(165),
+        chunk_index: index,
+        page_number: index + 1,
+      })),
+    });
+    const result = await runTool(createAgentTools(context).generate_summary.execute, {
+      document_id: DOCUMENT_ID,
+      length: 'long',
+    });
+
+    expect(vi.mocked(generateText).mock.calls.length).toBe(0);
+    expect(result).toEqual({ summary: '', sources: [], message: expect.any(String) });
+  });
+
+  it.each([
+    ['unknown total', { count: null }],
+    ['database error', { chunksError: { message: 'confidential diagnostic' } }],
+    ['no rows', { documentChunks: [] }],
+  ] satisfies Array<[string, Parameters<typeof createContext>[0]]>)('rejects a summary read with %s', async (_label, options) => {
+    const { context } = createContext(options);
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await runTool(createAgentTools(context).generate_summary.execute, {
+        document_id: DOCUMENT_ID,
+        length: 'short',
+      });
+      expect(result).toEqual({ summary: '', sources: [], message: expect.any(String) });
+      expect(JSON.stringify(log.mock.calls)).not.toContain('confidential');
+      expect(generateText).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it.each([
+    { document_id: OTHER_DOCUMENT_ID },
+    { chunk_index: 1 },
+    { content: '  ' },
+    { page_number: 0 },
+  ])('refuses invalid or mixed summary rows before generation', async override => {
+    const { context } = createContext({
+      documentChunks: [{
+        id: crypto.randomUUID(), document_id: DOCUMENT_ID, content: 'texto',
+        chunk_index: 0, page_number: 4, ...override,
+      }],
+    });
+    const result = await runTool(createAgentTools(context).generate_summary.execute, {
+      document_id: DOCUMENT_ID,
+      length: 'medium',
+    });
+    expect(result).toMatchObject({ summary: '', sources: [] });
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it('sources a hierarchical summary from stored pages, including unknown pages only once', async () => {
+    const { context } = createContext({
+      documentChunks: [1, 1, 2, null, null, 3, 5, 5].map((page, i) => ({
+        id: crypto.randomUUID(), document_id: DOCUMENT_ID, chunk_index: i, page_number: page,
+        content: `Sección ${i} ` + 'á'.repeat(1200),
+      })),
+    });
+    const original = AI_CONFIG.summary.hierarchical;
+    Object.assign(AI_CONFIG.summary, { hierarchical: true });
+    try {
+      const result = await runTool(createAgentTools(context).generate_summary.execute, {
+        document_id: DOCUMENT_ID,
+        length: 'long',
+      });
+      expect(result).toEqual({
+        summary: 'Texto generado',
+        sources: [1, 2, null, 3, 5].map(page_number => ({
+          document_id: DOCUMENT_ID, document_title: 'Apuntes de prueba.pdf', page_number,
+        })),
+      });
+      expect(generateText).toHaveBeenCalledTimes(3);
+      const calls = vi.mocked(generateText).mock.calls;
+      expect(calls[0][0].prompt).toContain('Sección 0');
+      expect(calls[1][0].prompt).toContain('Sección 7');
+      expect(calls[2][0].prompt).not.toContain('Sección');
+      expect(new Set(calls.map(([call]) => call.abortSignal)).size).toBe(1);
+    } finally {
+      Object.assign(AI_CONFIG.summary, { hierarchical: original });
+    }
+  });
+
+  it('generate_summary carga chunks ordenados por chunk_index', async () => {
+    const { context, select, order, limit, abortSignal } = createContext();
+    const tools = createAgentTools(context);
+
+    const result = await runTool(tools.generate_summary.execute, {
+      document_id: DOCUMENT_ID,
+      length: 'short',
+    });
+
+    expect(result).toEqual({
+      summary: 'Texto generado',
+      sources: [{ document_id: DOCUMENT_ID, document_title: 'Apuntes de prueba.pdf', page_number: null }],
+    });
+    expect(select).toHaveBeenCalledWith(expect.any(String), { count: 'exact' });
+    expect(limit).toHaveBeenCalledWith(96);
     expect(order).toHaveBeenCalledWith('chunk_index', { ascending: true });
+    expect(generateText).toHaveBeenCalledTimes(1);
     expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
-        prompt: expect.stringContaining('Primera parte'),
+        prompt: buildSummaryPrompt('Primera parte\n\nSegunda parte', 'short'),
+        abortSignal: abortSignal.mock.calls[0][0],
+        maxRetries: 0,
       })
     );
   });

@@ -3,6 +3,10 @@
  * configurable vive aquí. NO hardcodear estos valores en otros sitios.
  */
 
+import { z } from 'zod';
+
+export const queryTransformSchema = z.enum(['none', 'rewrite', 'hyde']);
+
 function parseRetrievalMode(value: string | undefined): 'vector' | 'hybrid' {
   if (value === 'hybrid' || value === 'vector') return value;
   return 'vector';
@@ -46,7 +50,7 @@ export const AI_CONFIG = {
     chunkOverlapTokens: 100,
     matchThreshold: 0.5,
     matchCount: 8,
-    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + BM25
+    // 'vector' = solo pgvector (legacy, default). 'hybrid' = pgvector + ts_rank_cd
     // fusionados con RRF en `match_chunks_hybrid`. Hybrid requiere haber
     // aplicado la migración 004; mantenemos 'vector' como default para que
     // un despliegue sin la migración no rompa.
@@ -75,6 +79,12 @@ export const AI_CONFIG = {
     maxTokensPerResponse: 2000,
   },
 
+  evaluation: {
+    queryTransform: queryTransformSchema.catch('none').parse(process.env.EVAL_QUERY_TRANSFORM),
+    transformMaxTokens: 128,
+    transformTimeoutMs: 45_000,
+  },
+
   limits: {
     maxUploadBytes: parsePositiveInteger(process.env.MAX_UPLOAD_BYTES, 26214400),
     maxQuizQuestions: 20,
@@ -83,6 +93,17 @@ export const AI_CONFIG = {
       process.env.CHAT_REQUESTS_PER_MINUTE,
       20
     ),
+  },
+
+  summary: {
+    hierarchical: process.env.SUMMARY_HIERARCHICAL === '1',
+    maxRows: 96,
+    directBytes: 64 * 1024,
+    batchBytes: 16 * 1024,
+    maxBatches: 6,
+    noteBytes: 2 * 1024,
+    noteTokens: 384,
+    timeoutMs: 40_000,
   },
 
   observability: {
@@ -102,3 +123,4 @@ export const AI_CONFIG = {
 export type AiProvider = 'openai' | 'google';
 export type RetrievalMode = 'vector' | 'hybrid';
 export type RerankProvider = 'none' | 'llm' | 'cohere';
+export type QueryTransform = z.infer<typeof queryTransformSchema>;

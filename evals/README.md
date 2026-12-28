@@ -1,12 +1,19 @@
 # evals/
 
-Harness de evaluación offline del pipeline RAG.
+Para comprobar la recuperación sin credenciales, ejecuta desde la raíz
+`npm run test -- evals/__tests__/public.test.ts` tras instalar las dependencias.
+El [experimento público](public/README.md) incluye los rankings de HotpotQA
+y los pasos para reconstruirlos. Las instrucciones siguientes usan datos privados.
 
 Sin evals, iterar sobre un sistema RAG es a ciegas: cualquier cambio (modelo,
 chunk size, threshold, hybrid search, reranking) puede mejorar unos casos y
 romper otros. Este harness mide cada cambio contra un dataset etiquetado.
 
 ## Qué mide
+
+Para evaluar instrucciones dentro de un PDF, usa el [experimento de
+documentos manipulados](adversarial/README.md). Fija las páginas recuperadas
+y mide la siguiente decisión del agente sin ejecutar herramientas.
 
 Por cada caso del dataset, ejecuta el pipeline RAG core
 (`embed → match_chunks → generateText`) y reporta:
@@ -37,7 +44,7 @@ npm run eval
 
 Resultados:
 - Tabla resumen en consola.
-- JSON detallado en `evals/results/<timestamp>_<mode>_<rerank>_<provider>.json`
+- JSON detallado en `evals/results/<timestamp>_<transform>_<mode>_<rerank>_<provider>.json`
   (incluye respuestas literales y chunks recuperados por caso, útil para
   post-mortem).
 
@@ -63,11 +70,11 @@ original si el proveedor lanza un error.
 
 ### Comparar configuraciones (retrieval + reranker)
 
-El harness honra dos flags:
+Dos flags controlan la búsqueda y el orden de los resultados.
 - `RAG_RETRIEVAL_MODE` (`vector` | `hybrid`).
 - `RERANK_PROVIDER` (`none` | `llm` | `cohere`).
 
-Los results se guardan como `<timestamp>_<mode>_<reranker>_<provider>.json`, así
+Los resultados se guardan como `<timestamp>_<transform>_<mode>_<rerank>_<provider>.json`, así
 que runs con configs distintas (incluido `AI_PROVIDER=openai|google`) conviven
 sin pisarse.
 
@@ -92,8 +99,38 @@ npm run eval:compare -- evals/results/<baseline>.json evals/results/<candidate>.
 ```
 
 `eval:compare` sin argumentos toma los dos runs más recientes que tengan
-configs distintas (modo o reranker). Si los últimos N son la misma config,
+configs distintas (modo, reranker, proveedor o transformación). Si los últimos N son la misma config,
 exige rutas explícitas.
+
+### Comparar la consulta original, la reescritura y HyDE
+
+Solo el evaluador de TypeScript lee `EVAL_QUERY_TRANSFORM`. Por defecto usa
+`none`. [El estudio público](query-study/README.md) permite comprobar los
+resultados guardados sin claves. Para evaluar tus documentos, fija el mismo
+dataset, índice, modelos y modo de recuperación en las tres ejecuciones.
+Cada variante activa añade una llamada al modelo de chat por pregunta
+que llega a la fase de recuperación. Se aplican las tarifas del proveedor.
+
+```bash
+EVAL_QUERY_TRANSFORM=none npm run eval
+EVAL_QUERY_TRANSFORM=rewrite npm run eval
+EVAL_QUERY_TRANSFORM=hyde npm run eval
+```
+
+Pasa a `npm run eval:compare --` la ruta del informe `none` y la de cada
+variante por separado. El comparador comprueba el SHA-256 de los casos
+validados en orden, incluidos los documentos y las etiquetas. Este resumen
+no detecta cambios en el índice de Supabase. Si falla un caso o cambia
+la configuración, la comparación de transformaciones se detiene.
+Cada línea JSON incluye el ID, los dos estados y las diferencias de
+recall@5, MRR y fidelidad. Sin etiquetas de recuperación, las dos primeras
+diferencias son `null`.
+
+El informe conserva la pregunta original. Solo cambia el texto que se
+envía al modelo de embeddings. El tiempo de recuperación incluye la
+transformación. Una salida inválida (`invalid`) o un fallo de la llamada
+(`error`) usa la pregunta original y sigue contando en la comparación.
+Los informes contienen preguntas y respuestas privadas. No los publiques.
 
 ## Formato del dataset
 
@@ -176,9 +213,8 @@ que preguntas reales); fíjate sobre todo en los **deltas** entre configuracione
 
 ## Trabajo pendiente sobre este harness
 
-- Añadir un corpus público reproducible y publicar un baseline antes de afirmar
-  que hybrid search o reranking mejoran la calidad. No se versionan IDs
-  ficticios porque pertenecen a una instancia concreta de Supabase.
+- Validar los resultados del experimento público con preguntas en español
+  y PDFs representativos antes de cambiar la configuración predeterminada.
 - Subset rápido (≤5 casos) para iteración interactiva.
 - Workflow semanal en GitHub Actions (Fase D1) que corre el eval y comenta en
   una issue fija con el resumen.

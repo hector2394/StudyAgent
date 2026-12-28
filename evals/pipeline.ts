@@ -13,6 +13,8 @@ import { AI_CONFIG, type RetrievalMode } from '../lib/ai/config';
 import { getChatModel } from '../lib/ai/provider';
 import { buildRagPrompt } from '../lib/ai/prompts';
 import { retrieve, type RetrievalSupabase } from '../lib/ai/retrieval';
+import { prepareQuery } from './query-transform';
+import type { TransformStatus } from './types';
 
 export interface RetrievedChunk {
   id: string;
@@ -28,6 +30,7 @@ export interface PipelineResult {
   retrieval_ms: number;
   generation_ms: number;
   mode: RetrievalMode;
+  transformStatus: TransformStatus;
 }
 
 function chunksToContext(chunks: RetrievedChunk[]): string {
@@ -47,8 +50,10 @@ export async function runPipeline(
   mode: RetrievalMode = AI_CONFIG.rag.retrievalMode
 ): Promise<PipelineResult> {
   const tRetrievalStart = Date.now();
+  const input = await prepareQuery(question, AI_CONFIG.evaluation.queryTransform);
   const rows = await retrieve(supabase as unknown as RetrievalSupabase, {
     query: question,
+    embeddingQuery: input.text,
     userId,
     documentIds,
     topK: AI_CONFIG.rag.matchCount,
@@ -81,5 +86,6 @@ export async function runPipeline(
     retrieval_ms,
     generation_ms,
     mode,
+    transformStatus: input.status,
   };
 }
