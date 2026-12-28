@@ -63,6 +63,22 @@ el harness TS.
 
 ## Nota sobre la API de Ragas
 
+Para comparar dos configuraciones, usa el mismo `uv.lock` y ejecuta
+`uv sync --frozen` antes de medirlas. Si tienes resultados de Ragas 0.2.15,
+vuelve a medir la referencia con 0.4.4. El campo `answer_relevancy` conserva
+el nombre, pero cambia el cálculo.
+
+Ragas genera tres preguntas a partir de la respuesta y marca en cada muestra
+si la respuesta es evasiva (`noncommittal`). En 0.2.15 bastaba una marca para
+anular la puntuación. En 0.4.4 hacen falta las tres. Con vectores idénticos y
+una marca, el mismo ejemplo pasa de 0 a 1 sin cambiar la respuesta. La
+[prueba sin red](tests/test_ragas_compatibility.py) cubre los cuatro casos.
+
+Con el juez predeterminado, el adaptador conserva la temperatura de
+`1e-8` y pide las tres muestras por separado. Así cada métrica conserva
+sus parámetros aunque varias se ejecuten a la vez. Otros modelos pueden
+tener restricciones de temperatura distintas.
+
 Ragas cambia de API entre minors. `ragas_eval.py` hace imports defensivos y tolera
 nombres de métrica alternativos, pero antes de fijar versiones conviene verificar
 la API instalada (`evaluate()`, `EvaluationDataset`, `SingleTurnSample`). Si Ragas
