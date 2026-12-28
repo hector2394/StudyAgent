@@ -116,6 +116,38 @@ describe('processNextIngestionJob', () => {
     }
   });
 
+  it.each([
+    { publishError: false, code: 1 },
+    { publishError: true, code: 2 },
+  ])('exports the publication outcome for both spans (publishError=$publishError)', async ({ publishError, code }) => {
+    mockAdminClient({ publishError });
+    vi.mocked(ingestDocument).mockResolvedValue(prepared);
+    const post = vi.fn<typeof fetch>().mockResolvedValue(new Response(null));
+    vi.stubGlobal('fetch', post);
+    vi.stubEnv('STUDYAGENT_TRACING', 'otlp');
+    vi.stubEnv('OTEL_SDK_DISABLED', undefined);
+    vi.stubEnv('OTEL_EXPORTER_OTLP_TRACES_ENDPOINT', 'https://example.org/v1/traces');
+    try {
+      const job = processNextIngestionJob('worker-test');
+      if (publishError) await expect(job).rejects.toThrow('No se pudo completar la ingesta');
+      else await expect(job).resolves.toMatchObject({ status: 'completed' });
+
+      const work = vi.mocked(after).mock.calls[0][0];
+      if (typeof work !== 'function') throw new Error('Expected deferred export');
+      await work();
+      const payload: unknown = JSON.parse(String(post.mock.calls[0][1]?.body));
+      expect(payload).toMatchObject({
+        resourceSpans: [{ scopeSpans: [{ spans: [
+          { name: 'studyagent.ingestion', status: { code } },
+          { name: 'studyagent.document', status: { code } },
+        ] }] }],
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('reintenta una ingesta fallida y devuelve el documento a pending', async () => {
     const { rpc, update } = mockAdminClient();
     vi.mocked(ingestDocument).mockResolvedValue({ ok: false, error: 'Fallo temporal' });
