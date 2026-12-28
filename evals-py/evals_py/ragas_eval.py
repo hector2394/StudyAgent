@@ -68,7 +68,13 @@ def evaluate_samples(samples: list[RagasSample]) -> list[RagasScores]:
 
     chat_model = os.getenv("OPENAI_CHAT_MODEL") or "gpt-4o-mini"
     embedding_model = os.getenv("OPENAI_EMBEDDING_MODEL") or "text-embedding-3-small"
-    llm = LangchainLLMWrapper(ChatOpenAI(model=chat_model))
+    # Preserve the previous judge temperature. Concurrent metrics must not
+    # overwrite the temperature or sample count on the shared chat client.
+    llm = LangchainLLMWrapper(
+        ChatOpenAI(model=chat_model, temperature=1e-8),
+        bypass_temperature=True,
+        bypass_n=True,
+    )
     embeddings = LangchainEmbeddingsWrapper(OpenAIEmbeddings(model=embedding_model))
 
     faithfulness, relevancy, precision, recall = _build_metrics()
