@@ -27,13 +27,13 @@ issues are the source of truth for scoped work.
 
 ## Next
 
-- **Planned — Page-aware citations:** securely open a private PDF at the cited
+- **Implemented — Page-aware citations.** Owners can open a PDF at the cited
   page ([#1](https://github.com/hectorjimenezpalomo/StudyAgent/issues/1)).
-- **Planned — Adversarial evaluation:** measure prompt-injection attack success
+- **Implemented — Adversarial evaluation.** [Replay the PDF study](evals/adversarial/README.md)
   with original hostile fixtures ([#2](https://github.com/hectorjimenezpalomo/StudyAgent/issues/2)).
 - **Planned — Query transforms:** compare direct, rewrite, and HyDE retrieval
   behind a safe default-off flag ([#3](https://github.com/hectorjimenezpalomo/StudyAgent/issues/3)).
-- **Planned — Standard tracing:** add optional OpenTelemetry with a strict
+- **Experimental — Standard tracing.** [Opt in to OTLP export](docs/tracing.md) with a strict
   privacy boundary ([#4](https://github.com/hectorjimenezpalomo/StudyAgent/issues/4)).
 - **Planned — International UI:** add English UI localization while retaining
   Spanish and unchanged prompt defaults ([#10](https://github.com/hectorjimenezpalomo/StudyAgent/issues/10)).

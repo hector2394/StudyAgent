@@ -28,6 +28,13 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 | `claim_ingestion_job` | `(p_worker_id text)` | Reclama un job elegible con `FOR UPDATE SKIP LOCKED`. Solo `service_role` |
 | `complete_ingestion_job` | `(p_job_id uuid)` | Marca una ingesta completada. Solo `service_role` |
 | `retry_ingestion_job` | `(p_job_id uuid, p_error text, p_retry_delay_seconds int)` | Programa retry exponencial o estado `failed`. Solo `service_role` |
+| `claim_ingestion_attempt` | `(p_worker_id text)` | Reclama un intento o cierra un job que agotó su presupuesto tras expirar. Solo `service_role` |
+| `publish_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_chunks jsonb, p_page_count int)` | Sustituye los fragmentos y completa el documento y el job en una transacción. Solo `service_role` |
+| `retry_ingestion_attempt` | `(p_job_id uuid, p_worker_id text, p_attempt int, p_error text, p_retry_delay_seconds int)` | Reprograma o termina el intento vigente y actualiza el documento. Solo `service_role` |
+
+El worker usa las tres funciones `*_ingestion_attempt` de la migración 007.
+Las funciones `*_ingestion_job` se conservan para compatibilidad. Ver
+[despliegue y recuperación de ingestas](docs/ingestion.md).
 
 ## Rutas API
 
@@ -35,6 +42,7 @@ RLS activa en todas. Política base: `user_id = auth.uid()` (en `messages`, vía
 |---|---|---|---|
 | POST | `/api/upload` | `multipart/form-data` con `file` | `{ document_id }` |
 | GET | `/api/documents` | — | `{ documents: Document[] }` |
+| GET | `/api/documents/[id]` | Sesión del propietario | PDF privado en línea, sin caché. El navegador interpreta `#page=N` |
 | DELETE | `/api/documents/[id]` | — | `{ ok: true }` |
 | GET | `/api/documents/[id]/status` | — | `{ status, error_message? }` |
 | POST | `/api/chat` | `{ messages, document_ids?, conversation_id? }` | Data stream del AI SDK, cabecera `x-conversation-id` |
@@ -134,7 +142,7 @@ components/
 lib/
   supabase/      client.ts, server.ts, admin.ts, types.ts (generado)
   ai/            chunker, embeddings, ingest, ingestion-jobs, tools, retrieval, rerank, prompts, provider, config
-  observability/  traces de metadatos operativos
+    observability/  traces de metadatos operativos y exportación OTLP opcional (docs/tracing.md)
   chat/          persistence (conversations + messages)
 evals/           harness offline (npm run eval)
 mcp-server/      servidor MCP stdio sobre las tools del agente (npm run mcp)

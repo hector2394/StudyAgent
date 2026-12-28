@@ -155,6 +155,67 @@ describe('agent tools', () => {
     expect(result.chunks).toHaveLength(1);
   });
 
+  it('ends a failed search span without passing the question or error to the tracer', async () => {
+    const { context } = createContext({ rpcError: { message: 'test failure' } });
+    const end = vi.fn();
+    const startRetrieval = vi.fn(() => ({ end }));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments({ ...context, startRetrieval }, {
+        query: 'private-test-question',
+      });
+      expect(result.chunks).toHaveLength(0);
+      expect(startRetrieval.mock.calls).toEqual([[]]);
+      expect(end.mock.calls).toEqual([['error']]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it.each([
+    ['pagina 2', true, 'error'],
+    ['pagina 2', false, 'ok'],
+    ['tema', true, 'error'],
+    ['tema', false, 'ok'],
+  ] as const)('reports read failures separately from empty results (%s, failed=%s)', async (query, failed, status) => {
+    const { context } = createContext({
+      chunks: [],
+      documentChunks: [],
+      chunksError: failed ? { message: 'read failed' } : null,
+    });
+    const end = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments(
+        { ...context, startRetrieval: () => ({ end }) }, { query }
+      );
+      expect(result.chunks).toHaveLength(0);
+      expect(result).not.toHaveProperty('failed');
+      expect(end.mock.calls).toEqual([[status]]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('keeps lexical results from the remaining documents if one read fails', async () => {
+    const { context, order } = createContext({
+      allowedDocumentIds: [OTHER_DOCUMENT_ID, DOCUMENT_ID],
+      chunks: [],
+    });
+    order.mockResolvedValueOnce({ data: [], error: { message: 'read failed' } });
+    const end = vi.fn();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const result = await __toolsTestUtils.searchDocuments(
+        { ...context, startRetrieval: () => ({ end }) }, { query: 'segunda' }
+      );
+      expect(result.sources).toMatchObject([{ document_id: DOCUMENT_ID }]);
+      expect(end.mock.calls).toEqual([['error']]);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('search_documents no llama OpenAI si el filtro deja cero documentos', async () => {
     const { context, rpc } = createContext({ allowedDocumentIds: [DOCUMENT_ID] });
 
