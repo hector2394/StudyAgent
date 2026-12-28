@@ -42,8 +42,9 @@ issues are the source of truth for scoped work.
 
 - **Planned — Hierarchical summaries:** bound context, latency, and cost for
   large documents ([#9](https://github.com/hectorjimenezpalomo/StudyAgent/issues/9)).
-- **Planned — Cross-platform MCP onboarding:** test macOS and Linux client setup
-  ([#8](https://github.com/hectorjimenezpalomo/StudyAgent/issues/8)).
+- **Implemented — [Local MCP setup](docs/mcp.md).** POSIX examples and a
+  Linux Inspector check ([#8](https://github.com/hector2394/StudyAgent/issues/8)).
+  A native macOS check is still open.
 - **Planned — Semantic response cache:** evaluate tenant-scoped cache quality,
   invalidation, privacy, and cost before adding schema.
 - **Planned — Multimodal ingestion:** ingest images or scanned notes through an
