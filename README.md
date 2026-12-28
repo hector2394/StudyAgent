@@ -77,7 +77,8 @@ agent tools, configuration, and security boundaries.
 
 ## Five-minute local path
 
-You need Node.js 20.9+, Docker, Supabase CLI 2.108.0+ and an OpenAI API key.
+Use [a supported development version of Node.js](docs/setup.md#five-minute-local-path),
+Docker, Supabase CLI 2.108.0+ and an OpenAI API key.
 
 ```bash
 git clone https://github.com/hectorjimenezpalomo/StudyAgent.git

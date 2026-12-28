@@ -2,7 +2,9 @@
 
 ## Five-minute local path
 
-Use Node.js 20.9+, Docker, and Supabase CLI 2.108.0 or later.
+Use Node.js 20.19 or later on the 20.x line, 22.13 or later on the 22.x
+line, or Node.js 24 and above. The locked development tools require
+these versions. You also need Docker and Supabase CLI 2.108.0 or later.
 The [local mail configuration](https://supabase.com/changelog/supabase-cli-v3)
 uses `[local_smtp]`, which CLI 3 also supports.
 

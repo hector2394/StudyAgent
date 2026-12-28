@@ -14,8 +14,10 @@ function commandVersion(command, args = ['--version']) {
 }
 
 const [major, minor] = process.versions.node.split('.').map(Number);
-const supported = major > 20 || (major === 20 && minor >= 9);
-add(supported ? 'ok' : 'error', 'Node.js', `v${process.versions.node} (requires 20.9+)`);
+// The locked development tools have narrower engine ranges than Next.js.
+const supported = (major === 20 && minor >= 19) || (major === 22 && minor >= 13) || major >= 24;
+add(supported ? 'ok' : 'error', 'Node.js',
+  `v${process.versions.node} (development requires ^20.19.0 || ^22.13.0 || >=24)`);
 
 for (const [name, command, optional] of [
   ['npm', 'npm', false],
