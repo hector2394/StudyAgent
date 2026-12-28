@@ -77,7 +77,8 @@ agent tools, configuration, and security boundaries.
 
 ## Five-minute local path
 
-Requirements: Node.js 20+, Docker, Supabase CLI, and an OpenAI API key.
+Use [a supported development version of Node.js](docs/setup.md#five-minute-local-path),
+Docker, Supabase CLI 2.108.0+ and an OpenAI API key.
 
 ```bash
 git clone https://github.com/hectorjimenezpalomo/StudyAgent.git
@@ -86,6 +87,7 @@ npm ci
 cp .env.example .env.local
 supabase start
 supabase db reset
+# Fill in .env.local using the values described below.
 npm run doctor
 npm run dev
 ```
@@ -95,15 +97,15 @@ local Supabase URL, anon key, and service-role key reported by the CLI into
 `.env.local`, add `OPENAI_API_KEY`, and replace `CRON_SECRET` with a long random
 value. The local Supabase configuration allows immediate email/password signup.
 
-After uploading a PDF, run the protected ingestion worker once:
-
-```bash
-curl -H "Authorization: Bearer $CRON_SECRET" \
-  http://localhost:3000/api/internal/ingest
-```
+After uploading a PDF, [run the local worker](docs/setup.md#process-a-local-upload)
+in a second terminal. Each invocation handles at most one queued document.
 
 See [`docs/setup.md`](docs/setup.md) for exact Windows commands, full setup,
 production notes, tests, MCP, and evals.
+
+To test a production build without a provider key, run the
+[deployment rehearsal](docs/stack.md) in a clean Linux checkout. It uses
+Chromium, disposable Supabase and scripted model replies.
 
 ## Example workflow
 
