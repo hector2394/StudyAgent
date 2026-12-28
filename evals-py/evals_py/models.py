@@ -11,6 +11,8 @@ lee campos conocidos, así que no rompen la compatibilidad.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -52,6 +54,7 @@ class LatencyMetrics(BaseModel):
 class CaseResult(BaseModel):
     case_id: str
     question: str
+    transform_status: Literal["direct", "changed", "unchanged", "invalid", "error"] | None = None
     has_ground_truth: bool
     retrieval: RetrievalMetrics
     generation: GenerationMetrics
@@ -99,6 +102,9 @@ class RunConfig(BaseModel):
     match_threshold: float
     retrieval_mode: str
     rerank_provider: str
+    rerank_model_override: str | None = None
+    query_transform: Literal["none", "rewrite", "hyde"] = "none"
+    dataset_sha256: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     # Campo extra: ruta del dataset usado (útil con datasets sintéticos).
     dataset: str | None = None
     # Marca de qué harness produjo el run.

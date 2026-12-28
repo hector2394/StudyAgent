@@ -55,6 +55,8 @@ export interface RetrievalSupabase {
 
 export interface RetrieveOptions {
   query: string;
+  // The evaluation can change the dense input without changing keyword search or reranking.
+  embeddingQuery?: string;
   userId: string;
   documentIds: string[];
   topK: number;
@@ -145,7 +147,7 @@ export async function retrieve(
       ? opts.topK * AI_CONFIG.rag.rerankCandidatePoolMultiplier
       : opts.topK;
 
-  const embedding = await embedQuery(opts.query);
+  const embedding = await embedQuery(opts.embeddingQuery ?? opts.query);
   const serializedEmbedding = serializeEmbedding(embedding);
 
   const chunks =
