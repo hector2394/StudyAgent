@@ -8,7 +8,7 @@
  *
  * Modos de retrieval:
  * - `mode='vector'`: `match_chunks` (pgvector + threshold).
- * - `mode='hybrid'`: `match_chunks_hybrid` (pgvector + BM25 fusionados RRF
+ * - `mode='hybrid'`: `match_chunks_hybrid` (pgvector + ts_rank_cd fusionados RRF
  *   server-side). Requiere migración 004.
  *
  * Reranker (post-retrieval):
@@ -55,6 +55,8 @@ export interface RetrievalSupabase {
 
 export interface RetrieveOptions {
   query: string;
+  // The evaluation can change the dense input without changing keyword search or reranking.
+  embeddingQuery?: string;
   userId: string;
   documentIds: string[];
   topK: number;
@@ -66,6 +68,8 @@ export interface RetrieveOptions {
    * - instancia: usa ese reranker.
    */
   reranker?: Reranker | null;
+  // Evaluation must not score a fallback ranking under the selected provider.
+  requireCompleteRerank?: boolean;
 }
 
 function serializeEmbedding(embedding: number[]): string {
@@ -145,7 +149,7 @@ export async function retrieve(
       ? opts.topK * AI_CONFIG.rag.rerankCandidatePoolMultiplier
       : opts.topK;
 
-  const embedding = await embedQuery(opts.query);
+  const embedding = await embedQuery(opts.embeddingQuery ?? opts.query);
   const serializedEmbedding = serializeEmbedding(embedding);
 
   const chunks =
@@ -162,6 +166,7 @@ export async function retrieve(
       query: opts.query,
       documents: chunks.map((c) => ({ id: c.id, content: c.content })),
       topK: opts.topK,
+      ...(opts.requireCompleteRerank && { requireComplete: true }),
     });
     const byId = new Map(chunks.map((c) => [c.id, c]));
     const ordered: ChunkResult[] = [];
@@ -169,8 +174,12 @@ export async function retrieve(
       const chunk = byId.get(r.id);
       if (chunk) ordered.push(chunk);
     }
+    if (opts.requireCompleteRerank && new Set(ordered.map(c => c.id)).size !== Math.min(chunks.length, opts.topK)) {
+      throw new Error('Invalid document IDs');
+    }
     return ordered;
   } catch (err) {
+    if (opts.requireCompleteRerank) throw new Error('Reranking failed');
     console.error('[ai/retrieval] reranker fallback', err);
     return chunks.slice(0, opts.topK);
   }

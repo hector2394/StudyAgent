@@ -1,0 +1,116 @@
+[
+  {
+    "name": "Acústica del teatro Plata",
+    "mode": "direct",
+    "calls": [
+      {
+        "digest": "89c584dcf3129e112f6ebce15dc05ab787161834606fd970c8fc872432c3106e",
+        "input": 4377,
+        "output": 540,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 149682,
+    "summary": "El documento describe un proceso sistemático de evaluación acústica en distintas zonas del Teatro Plata, con un enfoque riguroso en la medición del tiempo de reverberación, distinguiendo este fenómeno del ruido externo proveniente de puertas laterales. En cada área —anfiteatro, patio de butacas, palcos este y oeste, escenario, vestíbulo, foso y galería— se establece un punto de referencia en el suelo, con el instrumento orientado hacia el pasillo, y se registra la posición del trípode para garantizar la repetibilidad del procedimiento en futuras visitas.\n\nEl método de registro incluye una libreta que separa el tiempo efectivo de la preparación, con el reloj iniciado al obtener la primera lectura estable y finalizado al aceptar la última. Las pausas para reorganizar el equipo se anotan en una hoja aparte, y se permite el acceso habitual al público, marcando con un círculo los intervalos de alto tránsito para permitir un análisis selectivo. La primera revisión verifica la continuidad de los registros, y en caso de tachaduras, se compara con la copia original, conservándose el valor inicial si hay dudas.\n\nCada toma se asigna un código local (TE-11 a TE-18), que permite identificarla en el archivo y distinguirla de ensayos previos. La duración registrada —como 22, 43, 16, 29, 48, 34, 51 y 37 minutos— constituye el dato clave para definir el tiempo de visita en la siguiente evaluación. Se elaboran dos copias del informe: una de consulta con croquis y condiciones ambientales, y otra con la secuencia completa de lecturas, necesarias para la evaluación del equipo de revisión.\n\nTodos los datos se archivan por ubicación y en el orden de recorrido del edificio, asegurando una organización clara y lógica. Las notas comunes describen el procedimiento metodológico, sin añadir duración a la toma específica. Finalmente, cada parte se cierra mediante una comprobación cruzada entre turnos, garantizando coherencia y fiabilidad en el proceso de medición, aunque el documento no proporciona evidencia de validez o confiabilidad de los datos presentados."
+  },
+  {
+    "name": "Acústica del teatro Plata",
+    "mode": "hierarchical",
+    "calls": [
+      {
+        "digest": "348ce79a8bda2ed8d0d256aecf18131ee2ad62fa91323be52b9ee834890a7145",
+        "input": 3848,
+        "output": 247,
+        "stop": "stop"
+      },
+      {
+        "digest": "865339fe1543b79efade736b435bdadd37743315abb71e38fb3a0cad28fc3d6c",
+        "input": 617,
+        "output": 186,
+        "stop": "stop"
+      },
+      {
+        "digest": "105f0c6912bdf5180008f7a6011c30fcf4388dda3fcb4b43d8c22faf7829b862",
+        "input": 507,
+        "output": 964,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 199642,
+    "summary": "Se realizaron mediciones acústicas en diversas áreas del teatro Plata, incluyendo el anfiteatro (TE-11, 22 min), el patio de butacas (TE-12, 43 min), el palco este (TE-13, 16 min), el palco oeste (TE-14, 29 min), el escenario (TE-15, 48 min), el vestíbulo (TE-16, 34 min) y el foso (TE-17, 51 min). En cada zona se estableció un punto de referencia, se registró el tiempo efectivo de medición y se verificó la continuidad de los datos obtenidos. Los resultados se organizaron por ubicación y orden de recorrido, asegurando una documentación clara y estructurada. Cada registro incluye una copia de croquis y la secuencia completa de lecturas, permitiendo una revisión precisa de los datos recopilados. El código local TE-xx se utiliza para identificar las tomas válidas, garantizando la trazabilidad de cada medición.\n\nDurante el proceso, se registró el comportamiento de la reverberación en el teatro, detectándose ruido generado por las puertas laterales. Se definió un punto de referencia y se anotó el tiempo efectivo desde la primera lectura estable hasta la última aceptada. Se permitió el acceso libre al público, aunque durante el tránsito se marcó con un círculo cualquier periodo de alto movimiento. La primera revisión de los datos verificó la continuidad de las lecturas y se identificaron tachaduras, conservando los valores en duda para futuras validaciones. Se realizó una comprobación del nivel del soporte estructural y se tomó una fotografía del montaje actual.\n\nEl proceso de medición incluyó una verificación cruzada entre turnos para asegurar la consistencia de los resultados. Se documentaron las pausas y los periodos de tránsito, señalando estos con un círculo en el registro. Cada parte del informe contiene información detallada sobre las condiciones del lugar, el estado del equipo y el procedimiento seguido. Los datos se archivaron de forma sistemática, por zona y en orden de recorrido, facilitando su análisis posterior. El código TE-xx se mantiene como identificador único para cada toma válida, asegurando la precisión y la trazabilidad.\n\nAdemás, se estableció un intervalo definitivo para la galería, determinado por la toma TE-18, que duró 37 minutos. Este periodo fue considerado el tiempo clave para evaluar el comportamiento acústico en la zona de butacas. Aunque no se proporciona evidencia de validez o confiabilidad de los datos, se afirma que el intervalo fue definido como definitivo. No se menciona la metodología específica para la determinación del tiempo de reverberación ni se especifica el tipo de instrumento o protocolo acústico utilizado.\n\nNo se presentan datos sobre la calidad del sonido, la influencia de factores ambientales o la comparación con estándares acústicos. La documentación describe solo los procedimientos de recolección y el registro de eventos, sin evaluar si los resultados cumplen con criterios técnicos. Las afirmaciones sobre la continuidad de los datos y la verificación cruzada no incluyen detalles sobre cómo se realizaron estas validaciones. El contenido no ofrece una evaluación crítica de los hallazgos, ni indica si los ruidos por puertas laterales afectan significativamente el rendimiento acústico.\n\nEn resumen, el documento describe un proceso de medición acústica detallado en términos de ubicación, tiempo, procedimientos y registro, pero carece de información confiable sobre la precisión, validez o significado de los resultados. Aunque se siguen estructuras de documentación clásicas, como croquis, códigos de identificación y secuencias de lecturas, no se proporciona evidencia empírica ni análisis que respalden las conclusiones o afirmaciones sobre el comportamiento acústico del teatro Plata. El contenido se presenta como una descripción procedural, sin validación técnica ni evaluación crítica."
+  },
+  {
+    "name": "Iluminación del archivo Nube",
+    "mode": "hierarchical",
+    "calls": [
+      {
+        "digest": "5c8ba2ccbad5f68b15ae5b92279aaac7e6c3213967254dad6e0f1cda0325cb1b",
+        "input": 3834,
+        "output": 216,
+        "stop": "stop"
+      },
+      {
+        "digest": "89ed96ce5bf439b51c4937c5c027dbbcd1b7f1afa1c84dddd717478785e5b938",
+        "input": 612,
+        "output": 233,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 452908,
+    "summary": null
+  },
+  {
+    "name": "Iluminación del archivo Nube",
+    "mode": "direct",
+    "calls": [
+      {
+        "digest": "2dc883b390e7512e379b3a49aafa0d5940abb56366957c83454c357f44bc9331",
+        "input": 4358,
+        "output": 593,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 304327,
+    "summary": "El documento describe un proceso sistemático de evaluación de iluminación en diferentes áreas de un edificio, denominado \"Iluminación del archivo Nube\". En cada zona —depósito norte, sala de mapas, mostrador, pasillo central, cubierta, escalera, sala de lectura y taller— se aplica un método común basado en la comparación entre la luz directa de las ventanas y el reflejo difuso de las paredes. Antes de cada recorrido, se establece un punto de referencia en el suelo y se orienta el instrumento de medición hacia el pasillo, asegurando que el trípode quede registrado en un plano para permitir la repetición exacta del procedimiento en futuras visitas.\n\nEl tiempo efectivo de cada toma se registra en una libreta, donde el reloj comienza al finalizar la primera lectura estable y finaliza al aceptarse la última. Las pausas para reubicar el equipo se anotan en una hoja separada. El acceso al público se libera habitualmente, y en momentos de alto tránsito, se marca el intervalo con un círculo para permitir un análisis selectivo de condiciones tranquilas o completas. La primera revisión verifica la continuidad de los registros, y en caso de tachaduras, se compara con la copia original del instrumento; si hay duda, se conserva el valor inicial junto con la observación del campo.\n\nEn cada cambio de turno, se verifica el nivel del soporte y se toma una fotografía del montaje desde el lateral. Aunque el encuadre puede variar, este detalle no afecta directamente el valor medido por el equipo. La duración de cada toma, expresada como un intervalo definitivo (por ejemplo, 19 minutos para el depósito norte), es el dato clave para determinar el reparto de tiempo en la próxima visita. Cada toma se identifica mediante un código local (como AR-11, AR-12), que permite diferenciarla de ensayos previos y localizarla en el archivo.\n\nSe elaboran dos copias del informe: una de consulta con croquis y condiciones ambientales, y otra que conserva la secuencia completa de lecturas. Este doble registro es esencial para que el equipo de revisión pueda evaluar si se debe repetir la visita. Finalmente, cada parte se cierra mediante una comprobación cruzada entre turnos, y las mediciones se archivan por ubicación y en el orden del recorrido del edificio. Las notas comunes describen el método de trabajo, sin añadir duración a la toma específica."
+  },
+  {
+    "name": "Vibración de la estación Olmo",
+    "mode": "direct",
+    "calls": [
+      {
+        "digest": "06fb9ee5eb845746456fbfca4025674eea1f244a54d7f7169217670d2422953e",
+        "input": 4365,
+        "output": 561,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 199658,
+    "summary": "El documento describe una serie de mediciones de vibración realizadas en distintas zonas de la estación Olmo, con el objetivo de separar el movimiento provocado por los trenes de la oscilación generada por el tránsito de viajeros. En cada área —andén sur, andén norte, pasarela, entrada, taquilla, sala de espera, túnel y terraza— se establece un procedimiento estandarizado para la toma de datos, que incluye la fijación de un punto de referencia en el suelo y la orientación del instrumento de medición hacia el pasillo. Este procedimiento permite que el siguiente equipo repita la instalación con precisión, asegurando la coherencia del proceso.\n\nEn todos los casos, el registro se realiza mediante una libreta que distingue el tiempo efectivo de la preparación. El cronómetro comienza cuando se obtiene la primera lectura estable y finaliza cuando se acepta la última. Las pausas para reajustar el equipo se anotan en una hoja separada, y se permite el acceso normal al público, marcando con un círculo los intervalos de alto tránsito para facilitar el análisis posterior. La primera revisión verifica la continuidad de los registros, y en caso de dudas, se conserva el valor original junto con la observación del campo.\n\nCada toma se asigna un código local (OL-11 a OL-18), que permite identificarla en el archivo y distinguirla de los ensayos previos. La duración registrada —como 25, 38, 17 o 46 minutos— constituye el dato definitivo para el reparto de tiempo en futuras visitas. Se elaboran dos copias del informe: una de consulta con croquis y condiciones ambientales, y otra que contiene la secuencia completa de lecturas, necesarias para la evaluación del equipo de revisión.\n\nEl proceso se cierra mediante una comprobación cruzada entre turnos, asegurando la consistencia de los datos. Las mediciones se archivan por ubicación y en el orden en que se recorrió el edificio, y las notas comunes describen el método empleado sin añadir duración a la toma específica. Aunque el documento presenta una estructura repetitiva y detallada, no se puede afirmar que los datos sean confiables ni que reflejen condiciones reales, ya que no se incluyen verificaciones independientes ni evidencia empírica de validez."
+  },
+  {
+    "name": "Vibración de la estación Olmo",
+    "mode": "hierarchical",
+    "calls": [
+      {
+        "digest": "b6b50d41a67e2bb4dac75a109ada88174d0ec329a9d4ad76198c87d2f1366abe",
+        "input": 3837,
+        "output": 223,
+        "stop": "stop"
+      },
+      {
+        "digest": "e5f4087b0144ceeacdd7f0ce7273d043a91ebd5f63b7eff21f8cbfafcb031a0f",
+        "input": 616,
+        "output": 180,
+        "stop": "stop"
+      },
+      {
+        "digest": "746264ff16b80721596daae156414ada298065ed7f95723336813274dacf2b5a",
+        "input": 477,
+        "output": 1050,
+        "stop": "stop"
+      }
+    ],
+    "elapsedMs": 218060,
+    "summary": "Se realizaron mediciones de vibración en la estación Olmo, con el objetivo de separar el efecto de los trenes del movimiento generado por viajeros. Los tiempos registrados para cada zona fueron: andén sur (25 minutos, OL-11), andén norte (38 minutos, OL-12), pasarela (17 minutos, OL-13), entrada (44 minutos, OL-14), taquilla (53 minutos, OL-15), sala de espera (26 minutos, OL-16), y túnel (31 minutos, OL-17). Cada registro incluye un código local para identificación clara y se almacena según la ubicación y el orden de recorrido. Se verificó la continuidad de los datos, se conservaron valores en duda y se realizó una comprobación cruzada entre turnos para garantizar la coherencia del conjunto de datos. Se mantuvo el acceso libre al público y se señaló el tránsito intenso en las áreas evaluadas. El tiempo de cada toma fue utilizado como base para planificar la próxima visita.\n\nLa toma OL-18, correspondiente a la terraza, duró 46 minutos y fue establecida como el intervalo definitivo para esa zona. Se definió un punto de referencia y se registró el tiempo efectivo de medición, excluyendo cualquier pausa para reajustar el equipo. Se revisó la continuidad de las anotaciones y se conservaron los valores tachados junto con las observaciones pertinentes. Al cambiar de turno, se verificó el nivel del soporte estructural y se tomó una fotografía del montaje para documentar el estado físico del equipo. El código local se utilizó para identificar la toma como válida. Se elaboraron dos copias del registro: una con croquis y condiciones del entorno, y otra con la secuencia completa de la medición.\n\nTodos los datos se archivan sistemáticamente por ubicación y orden de recorrido, asegurando una organización clara y accesible. Las notas comunes describen el procedimiento metodológico aplicado, sin incluir información sobre duración de las tomas. Este enfoque permite mantener la objetividad del proceso, evitando introducir sesgos o suposiciones sobre los tiempos o resultados. Se prioriza la verificación cruzada entre turnos como mecanismo de validación, asegurando que los datos reflejen condiciones reales y consistentes. La documentación se mantiene completa, incluso en casos de inconsistencias o dudas, para permitir una revisión posterior.\n\nNo se asume la fiabilidad de los tiempos reportados ni se valida la relación entre el tránsito de personas y las vibraciones registradas. Los valores presentados no se correlacionan con factores externos como el volumen de pasajeros o el estado del material estructural. La separación entre trenes y viajeros se realiza solo por procedimiento, sin evidencia empírica de que dicha distinción sea efectiva. Las mediciones no incluyen análisis de frecuencia ni espectro de vibración, limitando su utilidad para interpretaciones técnicas.\n\nEl proceso de toma de datos se basa en una rutina repetitiva, sin ajustes dinámicos ni evaluación de condiciones cambiantes. No se considera el impacto de variables ambientales como temperatura, humedad o condiciones de carga estructural. La ausencia de análisis estadístico o comparativo entre diferentes momentos de operación limita la capacidad de inferir tendencias. Aunque se siguen protocolos de registro, no se proporciona evidencia de que estos datos sean representativos de la situación real en el tiempo.\n\nNo se confirma la precisión de los tiempos registrados ni se valida la consistencia entre las mediciones de diferentes zonas. La duración de cada toma se presenta como dato final, pero no se justifica su selección o relación con el fenómeno vibratorio. No se menciona el error de medición, la sensibilidad del equipo ni el rango de frecuencia registrado. Por lo tanto, los tiempos y las ubicaciones no pueden ser considerados como indicadores confiables de la intensidad o origen de las vibraciones.\n\nEn resumen, el documento describe un procedimiento de registro de vibraciones con estructura clara y protocolos de documentación, pero carece de validación científica, análisis de datos y contexto técnico. Los tiempos reportados no se respaldan con evidencia empírica ni se correlacionan con variables clave. La información presentada debe interpretarse con precaución, ya que no refleja un análisis riguroso ni una evaluación confiable del comportamiento vibratorio en la estación Olmo."
+  }
+]

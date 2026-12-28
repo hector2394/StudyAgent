@@ -1,12 +1,19 @@
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/admin';
-import type { Tables, TablesInsert } from '@/lib/supabase/types';
 import { chunkPages, chunkText, type ExtractedPage } from './chunker';
 import { embed } from './embeddings';
 import { AI_CONFIG } from './config';
 
-type DocumentRow = Pick<Tables<'documents'>, 'id' | 'storage_path' | 'user_id'>;
-type ChunkInsert = TablesInsert<'chunks'>;
+const documentSchema = z.object({
+  id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  storage_path: z.string().min(1),
+});
+type PreparedChunk = {
+  content: string;
+  page_number: number | null;
+  embedding: string;
+};
 
 type QueryResult<T> = {
   data: T | null;
@@ -15,20 +22,11 @@ type QueryResult<T> = {
 
 export type SupabaseIngestClient = {
   from(table: 'documents'): {
-    update(values: Record<string, unknown>): {
-      eq(column: string, value: string): Promise<QueryResult<unknown>>;
-    };
     select(columns: string): {
       eq(column: string, value: string): {
-        maybeSingle(): Promise<QueryResult<DocumentRow>>;
+        maybeSingle(): PromiseLike<QueryResult<unknown>>;
       };
     };
-  };
-  from(table: 'chunks'): {
-    delete(): {
-      eq(column: string, value: string): Promise<QueryResult<unknown>>;
-    };
-    insert(values: ChunkInsert[]): Promise<QueryResult<unknown>>;
   };
   storage: {
     from(bucket: 'documents'): {
@@ -44,14 +42,13 @@ type PdfParseResult = {
 };
 
 export type IngestResult =
-  | { ok: true }
+  | { ok: true; chunks: PreparedChunk[]; pageCount?: number }
   | { ok: false; error: string };
 
 export type IngestDependencies = {
   supabase: SupabaseIngestClient;
   embedTexts: (texts: string[]) => Promise<number[][]>;
   parsePdf: (buffer: Buffer) => Promise<PdfParseResult>;
-  now: () => string;
 };
 
 const documentIdSchema = z.string().uuid();
@@ -83,20 +80,73 @@ function isPdfPage(value: unknown): value is {
   );
 }
 
+const pageTextSchema = z.object({ items: z.array(z.unknown()) });
+const coordinate = z.number().finite();
+const textRunSchema = z.object({
+  str: z.string().min(1),
+  dir: z.string().optional().catch(undefined),
+  width: coordinate.positive().optional().catch(undefined),
+  transform: z.tuple([coordinate, coordinate, coordinate, coordinate, coordinate, coordinate])
+    .optional().catch(undefined),
+});
+type TextRun = z.infer<typeof textRunSchema>;
+
+function horizontalRun(run: TextRun) {
+  if (run.dir !== 'ltr' || !run.width || !run.transform) return null;
+  const [scale, b, c, height, x, y] = run.transform;
+  if (b !== 0 || c !== 0 || scale <= 0 || height <= 0) return null;
+  return { x, y, scale, height, end: x + run.width, text: run.str };
+}
+
+type HorizontalRun = NonNullable<ReturnType<typeof horizontalRun>>;
+
+function continuesWord(a: HorizontalRun, b: HorizontalRun, margin: number, lastWord: string) {
+  if (a.y !== b.y) {
+    // Keep an explicit hyphen at a wrap. Require the next baseline to start
+    // at the same margin, within a single line of text in the same scale.
+    const lineStep = (a.y - b.y) / a.height;
+    return /[\p{L}\p{N}]-$/u.test(lastWord) && /^[\p{L}\p{N}]/u.test(b.text)
+      && b.x === margin && b.height === a.height && b.scale === a.scale
+      && lineStep >= 0.8 && lineStep <= 1.8;
+  }
+  if (b.x <= a.x) return false;
+  // PDF.js can split a word at a kerning adjustment. Allow a small overlap
+  // or rounding gap, in units of the smaller horizontal font scale.
+  const gap = (b.x - a.end) / Math.min(a.scale, b.scale);
+  return gap >= -0.15 && gap <= 0.05;
+}
+
 function parsePageText(value: unknown): string {
-  if (!value || typeof value !== 'object' || !('items' in value) || !Array.isArray(value.items)) {
+  const page = pageTextSchema.safeParse(value);
+  if (!page.success) {
     throw new Error('El extractor devolvio una pagina invalida');
   }
 
-  return value.items
-    .map((item) => {
-      if (item && typeof item === 'object' && 'str' in item && typeof item.str === 'string') {
-        return item.str;
-      }
-      return '';
-    })
-    .join(' ')
-    .trim();
+  const parts: string[] = [];
+  let previous: HorizontalRun | null = null;
+  let margin = 0;
+  for (const item of page.data.items) {
+    const parsed = textRunSchema.safeParse(item);
+    if (!parsed.success) {
+      previous = null;
+      continue;
+    }
+
+    const run = horizontalRun(parsed.data);
+    const text = parsed.data.str;
+    const last = parts.at(-1) ?? '';
+    if (previous && run && continuesWord(previous, run, margin, last)) {
+      // The hyphen itself can be a separate run. Keep the reconstructed end
+      // of the word available when deciding how to join the following line.
+      parts[parts.length - 1] = last + text;
+    } else {
+      if (last && !/\s$/.test(last) && !/^\s/.test(text)) parts.push(' ');
+      parts.push(text);
+    }
+    if (run && run.y !== previous?.y) margin = run.x;
+    previous = run;
+  }
+  return parts.join('').trim();
 }
 
 async function loadPdfParse() {
@@ -128,24 +178,7 @@ async function loadPdfParse() {
   };
 }
 
-async function markDocumentError(
-  supabase: SupabaseIngestClient,
-  documentId: string,
-  error: unknown
-) {
-  const { error: updateError } = await supabase
-    .from('documents')
-    .update({
-      status: 'error',
-      error_message: errorMessage(error),
-    })
-    .eq('id', documentId);
-
-  if (updateError) {
-    console.error('[ai/ingest] mark error', updateError);
-  }
-}
-
+// Prepare the full replacement without changing the queue, document or current chunks.
 export async function runIngestDocument(
   documentId: string,
   deps: IngestDependencies
@@ -158,7 +191,7 @@ export async function runIngestDocument(
   const { supabase } = deps;
 
   try {
-    const { data: document, error: documentError } = await supabase
+    const { data, error: documentError } = await supabase
       .from('documents')
       .select('id, storage_path, user_id')
       .eq('id', parsedDocumentId.data)
@@ -168,29 +201,13 @@ export async function runIngestDocument(
       throw new Error(`Error al cargar documento: ${documentError.message}`);
     }
 
-    if (!document) {
+    const parsed = documentSchema.safeParse(data);
+    if (!parsed.success || parsed.data.id !== parsedDocumentId.data) {
       throw new Error('Documento no encontrado');
     }
-
-    const { error: ingestingError } = await supabase
-      .from('documents')
-      .update({
-        status: 'ingesting',
-        error_message: null,
-      })
-      .eq('id', document.id);
-
-    if (ingestingError) {
-      throw new Error(`Error al marcar ingesta: ${ingestingError.message}`);
-    }
-
-    const { error: deleteChunksError } = await supabase
-      .from('chunks')
-      .delete()
-      .eq('document_id', document.id);
-
-    if (deleteChunksError) {
-      throw new Error(`Error al limpiar chunks previos: ${deleteChunksError.message}`);
+    const document = parsed.data;
+    if (document.storage_path !== `${document.user_id}/${document.id}.pdf`) {
+      throw new Error('Ruta de documento invalida');
     }
 
     const { data: pdfBlob, error: downloadError } = await supabase.storage
@@ -227,40 +244,21 @@ export async function runIngestDocument(
       throw new Error('OpenAI devolvio embeddings con una dimension inesperada');
     }
 
-    const chunkRows = chunks.map((chunk, index): ChunkInsert => ({
-      document_id: document.id,
-      user_id: document.user_id,
-      content: chunk.content,
-      chunk_index: chunk.index,
-      page_number: chunk.pageNumber ?? null,
-      embedding: serializeEmbedding(embeddings[index]),
-    }));
-
-    const { error: insertChunksError } = await supabase
-      .from('chunks')
-      .insert(chunkRows);
-
-    if (insertChunksError) {
-      throw new Error(`Error al guardar chunks: ${insertChunksError.message}`);
+    if (embeddings.some(vector => !vector.every(Number.isFinite))) {
+      throw new Error('OpenAI devolvio embeddings con valores no finitos');
     }
 
-    const { error: readyError } = await supabase
-      .from('documents')
-      .update({
-        status: 'ready',
-        error_message: null,
-        page_count: parsedPdf.numpages ?? null,
-        ingested_at: deps.now(),
-      })
-      .eq('id', document.id);
-
-    if (readyError) {
-      throw new Error(`Error al finalizar ingesta: ${readyError.message}`);
-    }
-    return { ok: true };
+    return {
+      ok: true,
+      pageCount: parsedPdf.numpages,
+      chunks: chunks.map((chunk, index) => ({
+        content: chunk.content,
+        page_number: chunk.pageNumber ?? null,
+        embedding: serializeEmbedding(embeddings[index]),
+      })),
+    };
   } catch (error) {
     console.error('[ai/ingest]', error);
-    await markDocumentError(supabase, parsedDocumentId.data, error);
     return { ok: false, error: errorMessage(error) };
   }
 }
@@ -272,11 +270,11 @@ export async function ingestDocument(documentId: string): Promise<IngestResult> 
     supabase: createAdminClient() as unknown as SupabaseIngestClient,
     embedTexts: embed,
     parsePdf,
-    now: () => new Date().toISOString(),
   });
 }
 
 export const __ingestTestUtils = {
+  loadPdfParse,
   serializeEmbedding,
   errorMessage,
   parsePageText,

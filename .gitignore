@@ -1,5 +1,6 @@
 node_modules
 .next
+evals/results/agent/
 out
 .env
 .env.local
@@ -9,15 +10,24 @@ out
 .vscode
 .idea
 coverage
+evals/results/answers/
 playwright-report
 test-results
+evals/results/ann/
 .turbo
 .vercel
+evals/results/summaries/
 *.tsbuildinfo
+evals/results/adversarial/
 evals/results/*.json
+evals/results/public/
+evals/results/public.jsonl
 
 # Python evals (evals-py). uv.lock SÍ se commitea (reproducibilidad).
 evals-py/.venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Keep generated questions and hypothetical passages local.
+evals/results/query-study/

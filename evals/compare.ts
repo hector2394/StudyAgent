@@ -6,28 +6,27 @@
  * mejora o regresa respecto a la otra.
  *
  * Uso:
- *   node --no-warnings=ModuleTypelessPackageJsonWarning evals/compare.ts \
+ *   node --import tsx evals/compare.ts \
  *     evals/results/<baseline>.json evals/results/<candidate>.json
  *
  * O via npm:
  *   npm run eval:compare -- evals/results/<baseline>.json evals/results/<candidate>.json
  *
- * Sin argumentos, intenta auto-detectar el último `_vector.json` y `_hybrid.json`
- * en `evals/results/`.
+ * Sin argumentos, compara los dos informes más recientes de
+ * `evals/results/` con configuraciones distintas.
  */
 
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { CaseResult, RunReport } from './types';
+import { runReportSchema, type ComparisonReport } from './types';
+import { compareTransforms } from './transform-comparison';
 
 const EVALS_DIR = path.resolve(import.meta.dirname);
 const RESULTS_DIR = path.join(EVALS_DIR, 'results');
 
-function configKey(report: RunReport): string {
-  // `provider` puede faltar en runs antiguos previos a la Fase 1; tratamos su
-  // ausencia como 'openai' para no romper la auto-detección con esos ficheros.
-  const provider = report.config.provider ?? 'openai';
-  return `${provider}/${report.config.retrieval_mode}/${report.config.rerank_provider}`;
+function configKey(report: ComparisonReport): string {
+  const { provider, retrieval_mode, rerank_provider, query_transform } = report.config;
+  return `${provider}/${retrieval_mode}/${rerank_provider}/${query_transform}`;
 }
 
 async function autoDetectReports(): Promise<{ baselinePath: string; candidatePath: string }> {
@@ -49,9 +48,7 @@ async function autoDetectReports(): Promise<{ baselinePath: string; candidatePat
     );
   }
 
-  // Buscamos los dos runs más recientes con configs distintas. Si los dos más
-  // recientes tienen la misma config (mismo modo + mismo reranker), no hay
-  // comparación útil y pedimos rutas explícitas.
+  // Salta los informes que repiten la última configuración.
   const [latestPath, ...rest] = sorted.map((name) => path.join(RESULTS_DIR, name));
   const latest = await loadReport(latestPath);
   const latestKey = configKey(latest);
@@ -69,9 +66,11 @@ async function autoDetectReports(): Promise<{ baselinePath: string; candidatePat
   );
 }
 
-async function loadReport(filePath: string): Promise<RunReport> {
+async function loadReport(filePath: string): Promise<ComparisonReport> {
   const raw = await readFile(filePath, 'utf8');
-  return JSON.parse(raw) as RunReport;
+  const parsed = runReportSchema.safeParse(JSON.parse(raw));
+  if (!parsed.success) throw new Error(`Invalid eval report at ${parsed.error.issues[0].path.join('.')}`);
+  return parsed.data;
 }
 
 function formatDelta(baseline: number, candidate: number): string {
@@ -81,7 +80,7 @@ function formatDelta(baseline: number, candidate: number): string {
   return `${baseline.toFixed(3)} → ${candidate.toFixed(3)}  (${sign}${delta.toFixed(3)} ${arrow})`;
 }
 
-function indexByCaseId(cases: CaseResult[]): Map<string, CaseResult> {
+function indexByCaseId(cases: ComparisonReport['cases']) {
   return new Map(cases.map((c) => [c.case_id, c]));
 }
 
@@ -92,7 +91,7 @@ interface CaseDelta {
   faithfulness_delta: number;
 }
 
-function computeCaseDeltas(baseline: RunReport, candidate: RunReport): CaseDelta[] {
+function computeCaseDeltas(baseline: ComparisonReport, candidate: ComparisonReport): CaseDelta[] {
   const baselineByCase = indexByCaseId(baseline.cases);
   const deltas: CaseDelta[] = [];
   for (const c of candidate.cases) {
@@ -108,12 +107,14 @@ function computeCaseDeltas(baseline: RunReport, candidate: RunReport): CaseDelta
   return deltas;
 }
 
-function printReport(baseline: RunReport, candidate: RunReport): void {
+function printReport(baseline: ComparisonReport, candidate: ComparisonReport): void {
+  const paired = compareTransforms(baseline, candidate);
   console.log('');
   console.log('=== StudyAgent Eval Compare ===');
   console.log(`baseline:  ${baseline.config.provider} / ${baseline.config.retrieval_mode} / rerank=${baseline.config.rerank_provider}  @  ${baseline.timestamp}`);
   console.log(`candidate: ${candidate.config.provider} / ${candidate.config.retrieval_mode} / rerank=${candidate.config.rerank_provider}  @  ${candidate.timestamp}`);
   console.log(`cases:     ${baseline.aggregate.n_cases} (baseline) vs ${candidate.aggregate.n_cases} (candidate)`);
+  console.log(`transform: ${baseline.config.query_transform} → ${candidate.config.query_transform}`);
   console.log('');
 
   console.log('--- Retrieval ---');
@@ -133,6 +134,12 @@ function printReport(baseline: RunReport, candidate: RunReport): void {
   console.log(`avg total ms:     ${formatDelta(baseline.aggregate.latency.avg_total_ms, candidate.aggregate.latency.avg_total_ms)}`);
   console.log(`p95 total ms:     ${formatDelta(baseline.aggregate.latency.p95_total_ms, candidate.aggregate.latency.p95_total_ms)}`);
   console.log('');
+
+  if (paired) {
+    console.log('--- Paired cases (candidate minus baseline, one JSON object per line) ---');
+    for (const delta of paired) console.log(JSON.stringify(delta));
+    return;
+  }
 
   const caseDeltas = computeCaseDeltas(baseline, candidate);
   const improved = caseDeltas.filter((d) => d.recall_at_5_delta > 0 || d.mrr_delta > 0);

@@ -3,7 +3,8 @@
  *
  * Lee `evals/dataset.jsonl`, ejecuta el pipeline RAG + LLM-as-judge sobre
  * cada caso, agrega métricas y escribe el resultado en
- * `evals/results/<timestamp>.json`. También imprime una tabla resumen.
+ * `evals/results/<timestamp>_<transform>_<mode>_<rerank>_<provider>.json`.
+ * También imprime una tabla resumen.
  *
  * Ejecución: `npm run eval`.
  *
@@ -11,14 +12,15 @@
  * `SUPABASE_SERVICE_ROLE_KEY` y `OPENAI_API_KEY`.
  */
 
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AI_CONFIG } from '../lib/ai/config';
 import { judgeAnswerRelevancy, judgeFaithfulness } from './judge';
-import { average, hitRateAtK, meanReciprocalRank, percentile, recallAtK } from './metrics';
+import { aggregate, retrievalMetrics } from './metrics';
 import { runPipeline } from './pipeline';
-import { evalCaseSchema, type AggregateMetrics, type CaseResult, type EvalCase, type RunReport } from './types';
+import { evalCaseSchema, type CaseResult, type EvalCase, type RunReport } from './types';
 
 const EVALS_DIR = path.resolve(import.meta.dirname);
 const DEFAULT_DATASET_PATH = path.join(EVALS_DIR, 'dataset.jsonl');
@@ -95,6 +97,9 @@ async function loadDataset(datasetPath: string): Promise<EvalCase[]> {
     cases.push(result.data);
   }
 
+  if (new Set(cases.map(row => row.id)).size !== cases.length) {
+    throw new Error('[evals/runner] Duplicate case ID in dataset.');
+  }
   return cases;
 }
 
@@ -147,15 +152,9 @@ async function runCase(supabase: SupabaseClient, caseDef: EvalCase): Promise<Cas
   return {
     case_id: caseDef.id,
     question: caseDef.question,
+    transform_status: pipeline.transformStatus,
     has_ground_truth: caseDef.ground_truth_chunk_ids.length > 0,
-    retrieval: {
-      recall_at_5: recallAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 5),
-      recall_at_8: recallAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 8),
-      mrr: meanReciprocalRank(retrievedIds, caseDef.ground_truth_chunk_ids),
-      hit_rate_at_5: hitRateAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 5),
-      hit_rate_at_8: hitRateAtK(retrievedIds, caseDef.ground_truth_chunk_ids, 8),
-      retrieved_chunk_ids: retrievedIds,
-    },
+    retrieval: retrievalMetrics(retrievedIds, caseDef.ground_truth_chunk_ids),
     generation: {
       faithfulness: faithfulness.score,
       answer_relevancy: relevancy.score,
@@ -170,32 +169,6 @@ async function runCase(supabase: SupabaseClient, caseDef: EvalCase): Promise<Cas
   };
 }
 
-function aggregate(cases: CaseResult[]): AggregateMetrics {
-  const totals = cases.map((c) => c.latency.total_ms);
-  const successfulCases = cases.filter((c) => !c.error);
-  const labeledCases = successfulCases.filter((c) => c.has_ground_truth);
-
-  return {
-    n_cases: cases.length,
-    n_with_ground_truth: labeledCases.length,
-    retrieval: {
-      avg_recall_at_5: average(labeledCases.map((c) => c.retrieval.recall_at_5)),
-      avg_recall_at_8: average(labeledCases.map((c) => c.retrieval.recall_at_8)),
-      avg_mrr: average(labeledCases.map((c) => c.retrieval.mrr)),
-      avg_hit_rate_at_5: average(labeledCases.map((c) => c.retrieval.hit_rate_at_5)),
-      avg_hit_rate_at_8: average(labeledCases.map((c) => c.retrieval.hit_rate_at_8)),
-    },
-    generation: {
-      avg_faithfulness: average(successfulCases.map((c) => c.generation.faithfulness)),
-      avg_answer_relevancy: average(successfulCases.map((c) => c.generation.answer_relevancy)),
-    },
-    latency: {
-      avg_total_ms: average(totals),
-      p95_total_ms: percentile(totals, 95),
-    },
-  };
-}
-
 function printSummary(report: RunReport): void {
   console.log('');
   console.log('=== StudyAgent Eval Run ===');
@@ -204,6 +177,9 @@ function printSummary(report: RunReport): void {
   console.log(`Chat model:       ${report.config.chat_model}`);
   console.log(`Embedding model:  ${report.config.embedding_model} (${report.config.embedding_dimensions}d)`);
   console.log(`Retrieval mode:   ${report.config.retrieval_mode}`);
+  console.log(`Query transform:  ${report.config.query_transform}`);
+  const fallbacks = report.cases.filter(c => c.transform_status === 'invalid' || c.transform_status === 'error');
+  if (fallbacks.length) console.log(`Original query used after fallback in ${fallbacks.length} cases`);
   console.log(`Rerank provider:  ${report.config.rerank_provider}`);
   console.log(`Cases:            ${report.aggregate.n_cases}`);
   console.log('');
@@ -289,15 +265,22 @@ async function main(): Promise<void> {
       match_count: AI_CONFIG.rag.matchCount,
       match_threshold: AI_CONFIG.rag.matchThreshold,
       retrieval_mode: AI_CONFIG.rag.retrievalMode,
+      query_transform: AI_CONFIG.evaluation.queryTransform,
       rerank_provider: AI_CONFIG.rag.rerankProvider,
+      rerank_model_override: AI_CONFIG.rag.rerankProvider === 'cohere'
+        ? process.env.COHERE_RERANK_MODEL ?? null
+        : AI_CONFIG.rag.rerankProvider === 'llm' ? AI_CONFIG.rag.rerankLlmModel ?? null : null,
       dataset: path.relative(process.cwd(), datasetPath),
+      dataset_sha256: createHash('sha256').update(JSON.stringify(cases)).digest('hex'),
     },
     cases: results,
     aggregate: aggregate(results),
   };
 
   await mkdir(RESULTS_DIR, { recursive: true });
-  const fileName = `${report.timestamp.replace(/[:.]/g, '-')}_${report.config.retrieval_mode}_${report.config.rerank_provider}_${report.config.provider}.json`;
+  const { query_transform, retrieval_mode, rerank_provider, provider } = report.config;
+  const stamp = report.timestamp.replace(/[:.]/g, '-');
+  const fileName = `${stamp}_${query_transform}_${retrieval_mode}_${rerank_provider}_${provider}.json`;
   const outputPath = path.join(RESULTS_DIR, fileName);
   await writeFile(outputPath, JSON.stringify(report, null, 2), 'utf8');
 
